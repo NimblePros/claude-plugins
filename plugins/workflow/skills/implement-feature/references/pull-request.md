@@ -2,6 +2,17 @@
 
 ## Pull request
 
+Open the PR now, without asking for permission. Invoking this skill was the user's request
+for it, and that satisfies a conditional rule that a pull request may be created only when the
+user explicitly asks for one. It covers pushing the feature branch and opening this one PR; it is
+not permission to merge, enable auto-merge, force-push, or push to the default or a protected
+branch.
+
+- If the user, at any point, or the project's instructions said not to open a PR or not to push,
+  follow that: do only what is allowed, and say in the summary what was not done and why.
+- If verification is not clean or significant review findings remain unresolved, open it as a
+  draft (`gh pr create --draft`) and list what is failing in the PR body and in the summary.
+
 Push the branch and open a PR with `gh pr create`, targeting the default branch. The PR body
 must include:
 
@@ -18,6 +29,7 @@ End with a summary in chat covering:
 - What the issue asked for and what was delivered.
 - **Triage outcome**: whether you pivoted from a parent issue, and if so from which one
   and why.
-- The plan file path, the branch name, and the PR URL.
+- The plan file path, the branch name, and the PR URL (or, if the user asked for no PR, that
+  none was opened).
 - The test coverage added, and the verification results (build, tests, format).
 - Review findings addressed, assumptions made, and any follow-up work deferred (with issue numbers if significant).
