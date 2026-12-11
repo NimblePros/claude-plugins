@@ -3,7 +3,7 @@ name: implement-feature
 description: End-to-end workflow for implementing, fixing, or otherwise working on a specific GitHub issue. Fetches full issue context with the gh CLI, triages scope (pivoting to an open sub-issue, or proposing a split when an issue is epic-sized), produces a phased implementation plan, implements it, gets an independent agent review, verifies build/tests/format, and opens a pull request that references the issue. Use whenever asked to implement, fix, or work on a GitHub issue by number or URL, or to check whether an issue or epic is ready to implement.
 metadata:
   author: nimblepros
-  version: "1.3"
+  version: "1.4"
   spec: agentskills.io
 compatibility: Requires git, an authenticated gh CLI, and access to the relevant GitHub repository. The optional configuration resolver needs the .NET 10 SDK.
 ---
@@ -12,6 +12,18 @@ compatibility: Requires git, an authenticated gh CLI, and access to the relevant
 
 Take a GitHub issue from "open" to "pull request open", but only after confirming that it
 is the right issue to implement and that it fits in one pull request.
+
+## Pull Request Intent
+
+Invoking this skill is the user's request for a pull request. That holds whether the user ran
+`/workflow:implement`, named the skill, or asked you to implement, fix, or work on an issue and
+you chose the skill. When the work is done, open the PR (step 6) without asking again. This
+counts as the explicit request that any rule like "create a pull request only when the user asks
+for one" requires.
+
+The only exception is the user's own words: if they said not to open a PR (for example "just
+push the branch"), stop after pushing and say so in the summary. Runs that end before step 6,
+such as a triage question or a split proposal, open no PR.
 
 ## Use This Skill When
 
@@ -41,6 +53,8 @@ settled which issue you are implementing.
 
 ## Guardrails
 
+- Once the work is done and verified, open the pull request. Do not stop to ask for permission
+  first; invoking the skill already asked for it (see Pull Request Intent).
 - Never implement a parent issue while it has open sub-issues, unless the user explicitly
   asks for the whole parent.
 - Never create, edit, or link issues during triage without the user's approval.
