@@ -39,8 +39,11 @@ The plugin's flagship loop:
 6. **Open the PR and summarize**: `gh pr create` with `Fixes #NNN`, then a chat summary that
    includes the triage outcome. Invoking the skill, by the slash command or by asking Claude to
    implement an issue, is your request for this PR, so Claude opens it without asking again, even
-   where the environment allows PRs only when the user asks for one. To get a pushed branch and
-   no PR, say so (for example "just push the branch").
+   where the environment allows PRs only when the user asks for one. It never merges or pushes
+   to the default branch. To get a pushed branch and no PR, say so (for example "just push the
+   branch"); a project instruction not to open PRs is respected too. If checks are still failing,
+   the PR is opened as a draft that lists the failures. Triage-only runs and split proposals open
+   no PR.
 
 The skill uses progressive disclosure. `SKILL.md` holds only the step list and guardrails, and
 the agent reads each step's file under `references/` when it reaches that step. A triage-only

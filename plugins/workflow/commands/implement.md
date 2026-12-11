@@ -16,7 +16,8 @@ Execute the `implement-feature` skill for the GitHub issue identified by `$ARGUM
 6. Open a pull request that closes the issue.
 
 Running this command is the user's request for that pull request: open it when the work is
-done, without asking again (see the skill's Pull Request Intent section).
+done, without asking again, unless the user or the project's instructions say not to (see the
+skill's Pull Request Intent section).
 
 The issue you implement may differ from `$ARGUMENTS`. A run may also end at step 2 with a
 split proposal instead of a pull request.

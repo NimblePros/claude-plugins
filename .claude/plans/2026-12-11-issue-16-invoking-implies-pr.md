@@ -43,16 +43,31 @@ automated coverage is the CI validators, which must pass:
 
 ## Phase 4: Independent review
 
-- [ ] A separate agent with fresh context reviews the diff against the issue for correctness, missed
+- [x] A separate agent with fresh context reviews the diff against the issue for correctness, missed
       requirements, consistency across files, and anything that could make an agent open a PR the user
       did not want (security), plus wording/readability.
-- [ ] Address all significant findings, or record why not below.
+- [x] Address all significant findings, or record why not below.
 
 ## Phase 5: Verification
 
-- [ ] Re-run the Phase 3 checks after the last change. (The default `verifyCommand` does not apply: the
+- [x] Re-run the Phase 3 checks after the last change. (The default `verifyCommand` does not apply: the
       repo has no .NET solution.)
 
 ## Review notes
 
-(filled in after Phase 4)
+A separate agent reviewed the first commit and found nothing significant. Its minor findings were
+all addressed:
+
+1. **Stronger instructions win.** Invocation satisfies only a *conditional* "PR only when asked"
+   rule. An instruction from the user (at any point) or the project not to open a PR or not to push
+   is followed instead.
+2. **Scope.** The grant covers pushing the feature branch and opening one PR. It is never permission
+   to merge, enable auto-merge, force-push, or push to the default or a protected branch.
+3. **Failing verification.** The PR is opened as a draft that lists the failures, never as ready.
+   This keeps "report failures honestly" and still delivers the PR the user asked for.
+4. **Wording.** "Work on an issue (not just to look at or assess it)" keeps assessment requests out.
+5–7. **Opt-outs repeated.** The guardrail, the command file and the docs all name the exceptions.
+8. **This plan** is updated.
+
+Validators re-run after the fixes: `validate_skills.py` 26/26, `ValidateMarketplace.cs` passed,
+and `claude plugin validate --strict` passed for the marketplace and every plugin.

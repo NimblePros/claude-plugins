@@ -16,14 +16,21 @@ is the right issue to implement and that it fits in one pull request.
 ## Pull Request Intent
 
 Invoking this skill is the user's request for a pull request. That holds whether the user ran
-`/workflow:implement`, named the skill, or asked you to implement, fix, or work on an issue and
-you chose the skill. When the work is done, open the PR (step 6) without asking again. This
-counts as the explicit request that any rule like "create a pull request only when the user asks
-for one" requires.
+`/workflow:implement`, named the skill, or asked you to implement, fix, or work on an issue (not
+just to look at or assess it) and you chose the skill. When the work is done, open the PR
+(step 6) without asking again. This counts as the explicit request that a conditional rule such
+as "create a pull request only when the user asks for one" requires.
 
-The only exception is the user's own words: if they said not to open a PR (for example "just
-push the branch"), stop after pushing and say so in the summary. Runs that end before step 6,
-such as a triage question or a split proposal, open no PR.
+It covers pushing the feature branch and opening one PR against the default branch, nothing
+more. It is not permission to merge, enable auto-merge, force-push, or push to the default or a
+protected branch.
+
+Exceptions:
+
+- If the user, at any point, or the project's instructions (for example `CLAUDE.md`) say not to
+  open a PR, or not to push, follow that instead. Do only what is allowed, and say in the summary
+  what was not done and why.
+- Runs that end before step 6, such as a triage question or a split proposal, open no PR.
 
 ## Use This Skill When
 
@@ -53,8 +60,11 @@ settled which issue you are implementing.
 
 ## Guardrails
 
-- Once the work is done and verified, open the pull request. Do not stop to ask for permission
-  first; invoking the skill already asked for it (see Pull Request Intent).
+- When the work is done, open the pull request without stopping to ask for permission; invoking
+  the skill already asked for it. The exceptions are in Pull Request Intent: the user or the
+  project said not to open a PR or not to push.
+- If verification is not clean or significant review findings remain unresolved, open the PR as
+  a draft and list what is failing in its body and in the summary. Never present it as ready.
 - Never implement a parent issue while it has open sub-issues, unless the user explicitly
   asks for the whole parent.
 - Never create, edit, or link issues during triage without the user's approval.
