@@ -1,9 +1,9 @@
 ---
 name: implement-feature
-description: End-to-end workflow for implementing, fixing, or otherwise working on a specific GitHub issue. Fetches full issue context with the gh CLI, triages scope (pivoting to an open sub-issue, or proposing a split when an issue is epic-sized), produces a phased implementation plan, implements it, gets an independent agent review, verifies build/tests/format, and opens a pull request that references the issue. Use whenever asked to implement, fix, or work on a GitHub issue by number or URL, or to check whether an issue or epic is ready to implement.
+description: End-to-end workflow for implementing, fixing, or otherwise working on a specific GitHub issue, or for choosing the next issue to work on when none is named. Chooses the highest-priority eligible issue when asked to pick one, fetches full issue context with the gh CLI, triages scope (pivoting to an open sub-issue, or proposing a split when an issue is epic-sized), produces a phased implementation plan, implements it, gets an independent agent review, verifies build/tests/format, and opens a pull request that references the issue. Use whenever asked to implement, fix, or work on a GitHub issue by number or URL, to choose an issue and implement it, or to check whether an issue or epic is ready to implement.
 metadata:
   author: nimblepros
-  version: "1.4"
+  version: "1.5"
   spec: agentskills.io
 compatibility: Requires git, an authenticated gh CLI, and access to the relevant GitHub repository. The optional configuration resolver needs the .NET 10 SDK.
 ---
@@ -36,6 +36,8 @@ Exceptions:
 
 - Asked to implement, fix, resolve, or "work on" a specific GitHub issue (by number or URL).
 - Picking up an issue from a milestone or project board.
+- Asked to choose an issue and implement it, or to work on "the next issue", with no issue
+  named. Step 0 picks one.
 - Asked whether an issue or epic is ready to work on, or how to break it up. Only steps
   1–2 apply.
 - Resuming an issue that already has a plan in the plan directory. Skip to step 5 and
@@ -47,6 +49,7 @@ Run the steps in order. Read each step's file when you reach that step, not befo
 
 | # | Step | Details |
 |---|------|---------|
+| 0 | **Only when no issue was given:** choose the highest-priority eligible issue | [references/select.md](references/select.md) |
 | 1 | Verify the issue and gather full context, including parent and sub-issues | [references/context.md](references/context.md) |
 | 2 | **Triage scope**: implement it, pivot to a sub-issue, or stop and propose a split | [references/triage.md](references/triage.md) |
 | 3 | Claim the issue (assign, comment, label) | [references/claim.md](references/claim.md) |
@@ -65,6 +68,8 @@ settled which issue you are implementing.
   project said not to open a PR or not to push.
 - If verification is not clean or significant review findings remain unresolved, open the PR as
   a draft and list what is failing in its body and in the summary. Never present it as ready.
+- Never pick an issue because it is the newest, or because it came first in `gh issue list`.
+  With no issue named, step 0 decides, by priority and then age, oldest first.
 - Never implement a parent issue while it has open sub-issues, unless the user explicitly
   asks for the whole parent.
 - Never create, edit, or link issues during triage without the user's approval.

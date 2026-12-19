@@ -1,11 +1,14 @@
 ---
-description: "Implement a GitHub issue end-to-end: fetch context, triage scope, plan, implement, review, and open a PR."
-argument-hint: <issue-number-or-url>
+description: "Implement a GitHub issue end-to-end (or choose the highest-priority one): fetch context, triage scope, plan, implement, review, and open a PR."
+argument-hint: [issue-number-or-url]
 allowed-tools: Bash(dotnet *), Bash(git *), Bash(gh *), Write, Edit, Read, Glob
 ---
 
 <objective>
 Execute the `implement-feature` skill for the GitHub issue identified by `$ARGUMENTS`:
+
+0. If `$ARGUMENTS` is empty, choose the highest-priority eligible issue (step 0 of the skill)
+   and announce the pick.
 
 1. Fetch full issue context, including comments, attachments, the parent issue, and sub-issues.
 2. Triage scope. If the issue has open sub-issues, pivot to the first eligible one. If it is
@@ -22,7 +25,8 @@ skill's Pull Request Intent section).
 The issue you implement may differ from `$ARGUMENTS`. A run may also end at step 2 with a
 split proposal instead of a pull request.
 
-`$ARGUMENTS` must be an issue number (e.g. `42`) or a full GitHub issue URL.
+`$ARGUMENTS` is optional. If given, it must be an issue number (e.g. `42`) or a full GitHub
+issue URL.
 </objective>
 
 <context>
@@ -42,7 +46,8 @@ gh auth status
 
 `dotnet` and `git` are hard requirements — stop if either is missing.
 If `gh auth status` fails, stop and ask the user to run `gh auth login`.
-If `$ARGUMENTS` is empty, print usage and stop.
+If `$ARGUMENTS` is empty, start with step 0 of the skill (choose the issue). If it is not
+empty but is not an issue number or URL, print usage and stop.
 
 ---
 

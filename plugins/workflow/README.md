@@ -13,7 +13,7 @@ claude plugin install workflow@nimblepros
 |---|---|---|
 | `feature-specification` | — | Generates a structured feature specification from a GitHub issue. |
 | `prioritize-work` | `/workflow:triage-issue` | Priority triage: detects the repo's priority convention (issue fields such as Priority and Effort, priority labels, or a Projects field), scores an issue against already-prioritized ones, sets the values, and comments with the rationale. |
-| `implement-feature` | — | End-to-end workflow for an issue: gather full context, triage scope (pivot to an open sub-issue or propose splitting an epic-sized issue), persist a phased plan, implement, get an independent agent review, verify, open a PR. |
+| `implement-feature` | `/workflow:implement` | End-to-end workflow for an issue: with none named, choose the highest-priority eligible issue; gather full context, triage scope (pivot to an open sub-issue or propose splitting an epic-sized issue), persist a phased plan, implement, get an independent agent review, verify, open a PR. |
 | `commit` | `/workflow:commit` | Generates a commit message following project conventions. |
 | `conventional-commit` | — | Conventional Commits message and PR title format. |
 | `pr` | `/workflow:pr` | Full PR lifecycle from investigation through deployment verification. |

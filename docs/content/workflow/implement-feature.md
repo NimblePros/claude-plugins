@@ -12,12 +12,27 @@ weight: 20
 > implements it, gets an independent agent review, verifies build/tests/format, and opens a pull
 > request that references the issue.
 
-Invoke with `/workflow:implement <issue-number-or-url>`.
+Invoke with `/workflow:implement <issue-number-or-url>`, or with no argument to let it choose
+the issue.
 
 ## What it covers
 
 The plugin's flagship loop:
 
+0. **Choose the issue** (only when none is given): asked to "choose an issue and implement it",
+   or run as `/workflow:implement` with no argument, it picks the most important issue nobody
+   else is working on, not the newest one.
+   - It detects the repo's priority convention the way
+     [prioritize-work]({{< ref "prioritize-work" >}}) does.
+   - **Eligible** issues are unassigned, have no open blockers, lack the `agent-assigned` label,
+     and have no open sub-issues. A parent's sub-issues compete on their own, and a sub-issue
+     with no priority takes its parent's.
+   - **Ranking:** priority (highest first, untriaged last), then milestone due date, then effort
+     (lowest first), then age (**oldest first**).
+   - If no eligible issue has a priority yet, it offers to triage the top five. Under
+     auto-approve (`triageAutoApply`) it triages them without asking, then ranks again.
+   - It announces the pick with a one-line reason, such as "Picked #7: Urgent, oldest
+     eligible", and carries on at step 1.
 1. **Gather context exhaustively**: `gh issue view` with all fields, *every* comment, referenced
    screenshots and attachments (they often contain the real acceptance criteria), and every
    linked issue and PR. A GraphQL query also fetches the issue's parent and sub-issues.

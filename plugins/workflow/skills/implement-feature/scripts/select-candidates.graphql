@@ -1,0 +1,31 @@
+# Open issues, oldest first, with what step 0 (references/select.md) needs to decide which
+# are eligible and how to rank them: assignees, labels, milestone, open blockers, the parent,
+# sub-issue progress, and issue field values (Priority, Effort). Page with -F cursor=<endCursor> while
+# hasNextPage is true.
+query ($owner: String!, $repo: String!, $cursor: String) {
+  repository(owner: $owner, name: $repo) {
+    issues(first: 50, after: $cursor, states: OPEN, orderBy: { field: CREATED_AT, direction: ASC }) {
+      pageInfo { hasNextPage endCursor }
+      nodes {
+        number
+        title
+        createdAt
+        assignees(first: 5) { nodes { login } }
+        labels(first: 30) { nodes { name } }
+        milestone { title dueOn }
+        blockedBy(first: 20) { nodes { number state } }
+        parent { number }
+        subIssuesSummary { total completed }
+        issueFieldValues(first: 20) {
+          nodes {
+            __typename
+            ... on IssueFieldSingleSelectValue {
+              name
+              field { ... on IssueFieldSingleSelect { name } }
+            }
+          }
+        }
+      }
+    }
+  }
+}
