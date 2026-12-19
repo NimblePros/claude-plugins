@@ -18,7 +18,7 @@ claude plugin install dotnet-testing@nimblepros
 | [**dotnet-testing**](plugins/dotnet-testing/) | `claude plugin install dotnet-testing@nimblepros` | The `/dotnet-testing:add-coverage` pipeline, CRAP analysis, Stryker.NET mutation testing, xUnit conventions, Aspire integration testing |
 | [**playwright-testing**](plugins/playwright-testing/) | `claude plugin install playwright-testing@nimblepros` | Playwright E2E test authoring, design review, issue-repro reports, and refactoring generated .NET Playwright tests |
 | [**architecture**](plugins/architecture/) | `claude plugin install architecture@nimblepros` | ADR writing and technical documentation |
-| [**workflow**](plugins/workflow/) | `claude plugin install workflow@nimblepros` | Issue → spec → implementation → review → PR, over the `gh` CLI |
+| [**workflow**](plugins/workflow/) | `claude plugin install workflow@nimblepros` | Issue triage → spec → implementation → review → PR, over the `gh` CLI |
 | [**presenting**](plugins/presenting/) | `claude plugin install presenting@nimblepros` | Technical presentations: planning, storytelling, humor, code/diagram visuals, live demos, CFP abstracts, and reveal.js decks |
 | [**security**](plugins/security/) | `claude plugin install security@nimblepros` | `/security:audit`: a time-boxed, whole-codebase security review filed as a GitHub epic with severity-labeled sub-issues |
 

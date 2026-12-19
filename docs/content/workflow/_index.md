@@ -1,12 +1,13 @@
 ---
 title: "workflow"
-description: "Issue-to-PR development workflow over the gh CLI: feature specs, implementation plans, commits, code review, and pull requests"
+description: "Issue-to-PR development workflow over the gh CLI: issue priority triage, feature specs, implementation plans, commits, code review, and pull requests"
 summary: "The issue → spec → implementation → review → PR loop"
 date: 2026-08-13
 weight: 70
 ---
 
-The issue → spec → implementation → review → PR loop, driven through the `gh` CLI.
+The issue → spec → implementation → review → PR loop, driven through the `gh` CLI, with
+[priority triage]({{< ref "prioritize-work" >}}) to decide which issue comes first.
 
 ```bash
 claude plugin install workflow@nimblepros
@@ -29,6 +30,7 @@ This plugin offers the same journey at two granularities:
 
 | Skill | Invoke | One-line summary |
 |---|---|---|
+| [prioritize-work]({{< ref "prioritize-work" >}}) | `/workflow:triage-issue` | Priority triage: detect the repo's convention, score against already-prioritized issues, set Priority and Effort, comment with the rationale |
 | [feature-specification]({{< ref "feature-specification" >}}) | — | The structured spec format written to `.claude/specs/`, with phased checklists and verifiable "Done When" criteria |
 | [implement-feature]({{< ref "implement-feature" >}}) | `/workflow:implement` | The end-to-end issue workflow: context → plan → implement → independent review → verify → PR |
 | [commit]({{< ref "commit" >}}) | `/workflow:commit` | Conversation-aware commit messages following Conventional Commits |

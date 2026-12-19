@@ -1,7 +1,7 @@
 {
   "name": "workflow",
-  "description": "Issue-to-PR development workflow over the gh CLI: feature specs, implementation plans, commits, code review, and pull requests",
-  "version": "1.3.0",
+  "description": "Issue-to-PR development workflow over the gh CLI: issue priority triage, feature specs, implementation plans, commits, code review, and pull requests",
+  "version": "1.4.0",
   "author": {
     "name": "NimblePros"
   },

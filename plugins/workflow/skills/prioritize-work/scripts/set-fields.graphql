@@ -1,0 +1,14 @@
+# Sets one or more issue field values in a single call. Pass each field as a pair of
+# array entries; a repeated fieldId starts the next object (see references/apply.md):
+#   -f 'fields[][fieldId]=IFSS_...' -f 'fields[][singleSelectOptionId]=IFSSO_...'
+mutation ($issueId: ID!, $fields: [IssueFieldCreateOrUpdateInput!]!) {
+  setIssueFieldValue(input: { issueId: $issueId, issueFields: $fields }) {
+    issueFieldValues {
+      __typename
+      ... on IssueFieldSingleSelectValue {
+        name
+        field { ... on IssueFieldSingleSelect { name } }
+      }
+    }
+  }
+}

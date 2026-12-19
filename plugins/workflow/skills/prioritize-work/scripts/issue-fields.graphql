@@ -1,0 +1,30 @@
+# One issue: its node id, whether the viewer may set fields, current issue field
+# values, labels, and the most recent comments (to find triage markers). `viewer`
+# is the token's login: only markers that login wrote count (see references/apply.md).
+query ($owner: String!, $repo: String!, $number: Int!) {
+  viewer { login }
+  repository(owner: $owner, name: $repo) {
+    issue(number: $number) {
+      id
+      number
+      title
+      state
+      viewerCanSetFields
+      labels(first: 30) { nodes { name } }
+      issueFieldValues(first: 20) {
+        nodes {
+          __typename
+          ... on IssueFieldSingleSelectValue {
+            name
+            optionId
+            field { ... on IssueFieldSingleSelect { id name } }
+          }
+        }
+      }
+      comments(last: 50) {
+        totalCount
+        nodes { author { login } createdAt lastEditedAt body }
+      }
+    }
+  }
+}
