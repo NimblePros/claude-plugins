@@ -72,7 +72,9 @@ settled which issue you are implementing.
   With no issue named, step 0 decides, by priority and then age, oldest first.
 - Never implement a parent issue while it has open sub-issues, unless the user explicitly
   asks for the whole parent.
-- Never create, edit, or link issues during triage without the user's approval.
+- Never create, edit, or link issues during scope triage (step 2) without the user's approval.
+  Step 0 may set priority and effort, only through `prioritize-work`, and only with the user's
+  consent or auto-approve.
 - Do not start implementing before the plan file exists in the plan directory.
 - Do not claim the work is complete unless the verify command ran cleanly after the last
   code change. Never skip, weaken, or disable tests to get to green.

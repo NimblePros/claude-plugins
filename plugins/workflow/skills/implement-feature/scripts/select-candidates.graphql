@@ -1,7 +1,8 @@
 # Open issues, oldest first, with what step 0 (references/select.md) needs to decide which
-# are eligible and how to rank them: assignees, labels, milestone, open blockers, the parent,
-# sub-issue progress, and issue field values (Priority, Effort). Page with -F cursor=<endCursor> while
-# hasNextPage is true.
+# are eligible and how to rank them: assignees, labels, open blockers, open linked PRs, the
+# parent, sub-issue progress, milestone, the author's association, and issue field values
+# (Priority, Effort). totalCount on the capped connections lets step 0 treat overflow as
+# ineligible. Page with -F cursor=<endCursor> while hasNextPage is true.
 query ($owner: String!, $repo: String!, $cursor: String) {
   repository(owner: $owner, name: $repo) {
     issues(first: 50, after: $cursor, states: OPEN, orderBy: { field: CREATED_AT, direction: ASC }) {
@@ -10,11 +11,18 @@ query ($owner: String!, $repo: String!, $cursor: String) {
         number
         title
         createdAt
-        assignees(first: 5) { nodes { login } }
-        labels(first: 30) { nodes { name } }
+        authorAssociation
+        assignees(first: 5) { totalCount nodes { login } }
+        labels(first: 100) { totalCount nodes { name } }
         milestone { title dueOn }
-        blockedBy(first: 20) { nodes { number state } }
-        parent { number }
+        blockedBy(first: 50) { totalCount nodes { number state } }
+        closedByPullRequestsReferences(first: 1, includeClosedPrs: false) { totalCount }
+        parent {
+          number
+          state
+          assignees(first: 1) { totalCount }
+          labels(first: 100) { nodes { name } }
+        }
         subIssuesSummary { total completed }
         issueFieldValues(first: 20) {
           nodes {
