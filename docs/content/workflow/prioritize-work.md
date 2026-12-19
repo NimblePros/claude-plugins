@@ -1,0 +1,87 @@
+---
+title: "prioritize-work"
+description: "Priority triage for GitHub issues: detect the repo's convention, score against already-prioritized issues, set Priority and Effort"
+summary: "/workflow:triage-issue — give an issue the priority it deserves, with a rationale"
+date: 2026-12-19
+weight: 15
+---
+
+> Assigns a priority (and effort, where the repository tracks it) to a GitHub issue. Detects
+> the repository's priority convention, scores the issue for value, risk of not acting, and
+> roadmap fit against issues that already have a priority, then writes the values back with a
+> short rationale comment.
+
+Invoke with `/workflow:triage-issue <issue-number-or-url>`. Add `--dry-run` to see the result
+without changing anything, or `--auto-approve` for unattended runs.
+
+This is *priority* triage. It is separate from the scope triage in
+[implement-feature]({{< ref "implement-feature" >}}), which decides whether an issue fits in
+one pull request.
+
+## What it covers
+
+1. **Detect the convention.** The first match wins:
+   - an `## Issue priority` section in `CLAUDE.md` or `AGENTS.md`, or the `priorityConvention`
+     setting;
+   - GitHub **issue fields**: the org-level `Priority` field (Urgent, High, Medium, Low) and
+     `Effort` field (High, Medium, Low) that every organization gets by default;
+   - **priority labels**: `P0`–`P3`, `priority:high`, and so on;
+   - a `Priority` field on a **Projects** board.
+
+   If it detects a convention that isn't declared yet, it offers to add the declaration to
+   `CLAUDE.md`, and asks before it edits the file.
+2. **Find the roadmap.** It checks a path named in `CLAUDE.md` or `AGENTS.md`, then the
+   `roadmapPath` setting, then `ROADMAP.md`, and then asks you. With no roadmap, roadmap fit
+   is left out of the score, and the rationale says so.
+3. **Calibrate and score.** It reads up to ten issues that already have a priority and
+   compares this issue against them. It rates **value**, **risk of not acting**, and
+   **roadmap fit**. Unblocking other issues can raise the priority by one level. Severity
+   labels set a floor: `severity:critical` is at least the top level, and a security issue is
+   never below Medium. Effort is estimated separately and never changes the priority.
+4. **Apply and explain.** It sets the issue fields, or swaps the label, or edits the Projects
+   field. Then it posts one comment with the values, the rationale, and the issues it compared
+   against.
+
+## Safe for agents to run
+
+- **A priority a person set is never overwritten.** The skill marks its own comments, so it
+  can tell its earlier values from a person's change. A run asks before changing a value a
+  person set. Under auto-approve, it posts a proposal instead.
+- **Project instructions win.** If `CLAUDE.md` or `AGENTS.md` says not to edit issues, it only
+  reports.
+- **Low confidence is not applied.** The comment asks for the missing information.
+- **Auto-approve** (`--auto-approve`, or `"triageAutoApply": true` in
+  `.tools/nimblepros/config.json`) never asks a question. It takes each step's fallback
+  instead and says so.
+
+## Declaring the convention
+
+```markdown
+## Issue priority
+
+Convention: issue-field `Priority` (Urgent > High > Medium > Low)
+Effort: issue-field `Effort` (High > Medium > Low)
+Roadmap: docs/roadmap.md
+Untriaged = no Priority value. Severity labels (`severity:*`) set a minimum priority.
+```
+
+`Convention:` can also be ``labels `P0` > `P1` > `P2` > `P3` `` or
+``project <number> field `Priority` (…)``.
+
+## Configuration
+
+Settings live in `.tools/nimblepros/config.json`, which follows the
+[`.tools/` directory spec](https://tools-dir.github.io/spec/). The legacy
+`.claude/nimblepros.json` is still read. Environment variables beat the `.tools` file, which
+beats the legacy file.
+
+| Setting | Default | Meaning |
+|---|---|---|
+| `priorityConvention` | detected | Declares the convention, in the same syntax as the `Convention:` line |
+| `roadmapPath` | `ROADMAP.md`, if present | The roadmap used for roadmap fit |
+| `triageAutoApply` | `false` | Unattended runs: no questions, fallbacks instead |
+
+## Requirements
+
+- `gh`, authenticated. Writing issue fields uses the GraphQL `setIssueFieldValue` mutation.
+- `read:project` and `project` scopes, only for a Projects-field convention.

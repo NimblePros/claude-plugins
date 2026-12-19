@@ -1,0 +1,19 @@
+# The repository's issue fields (org-level Priority, Effort, ...), with option ids and
+# each option's `priority` ordinal (1 = most important). Empty for repositories that
+# belong to a personal account or an org without issue fields.
+query ($owner: String!, $repo: String!) {
+  repository(owner: $owner, name: $repo) {
+    viewerCanSeeIssueFields
+    issueFields(first: 25) {
+      nodes {
+        __typename
+        ... on IssueFieldSingleSelect {
+          id
+          name
+          visibility
+          options { id name priority }
+        }
+      }
+    }
+  }
+}

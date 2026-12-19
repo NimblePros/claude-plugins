@@ -33,7 +33,7 @@ claude plugin install dotnet-testing@nimblepros
 | [**dotnet-testing**]({{< ref "/dotnet-testing" >}}) | The `/dotnet-testing:add-coverage` pipeline, CRAP analysis, Stryker.NET mutation testing, xUnit conventions, Aspire integration testing |
 | [**playwright-testing**]({{< ref "/playwright-testing" >}}) | Playwright E2E test authoring, design review, issue-repro reports, and refactoring generated .NET Playwright tests |
 | [**architecture**]({{< ref "/architecture" >}}) | ADR writing and technical documentation |
-| [**workflow**]({{< ref "/workflow" >}}) | Issue → spec → implementation → review → PR, over the `gh` CLI |
+| [**workflow**]({{< ref "/workflow" >}}) | Issue triage → spec → implementation → review → PR, over the `gh` CLI |
 | [**presenting**]({{< ref "/presenting" >}}) | Technical presentations: planning, storytelling, humor, code/diagram visuals, live demos, CFP abstracts, and reveal.js decks |
 | [**security**]({{< ref "/security" >}}) | `/security:audit`: a time-boxed, whole-codebase security review filed as a GitHub epic with severity-labeled sub-issues |
 

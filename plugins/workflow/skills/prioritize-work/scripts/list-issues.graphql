@@ -1,0 +1,26 @@
+# Issues in one state (OPEN or CLOSED), oldest first, with labels, milestone and issue
+# field values. Used to calibrate against already-prioritized issues and to find
+# untriaged ones. Page with -F cursor=<endCursor> while hasNextPage is true.
+query ($owner: String!, $repo: String!, $states: [IssueState!], $cursor: String) {
+  repository(owner: $owner, name: $repo) {
+    issues(first: 50, after: $cursor, states: $states, orderBy: { field: CREATED_AT, direction: ASC }) {
+      pageInfo { hasNextPage endCursor }
+      nodes {
+        number
+        title
+        createdAt
+        labels(first: 20) { nodes { name } }
+        milestone { title dueOn }
+        issueFieldValues(first: 20) {
+          nodes {
+            __typename
+            ... on IssueFieldSingleSelectValue {
+              name
+              field { ... on IssueFieldSingleSelect { name } }
+            }
+          }
+        }
+      }
+    }
+  }
+}

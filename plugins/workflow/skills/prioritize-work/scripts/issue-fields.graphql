@@ -1,0 +1,25 @@
+# One issue: its node id, whether the viewer may set fields, current issue field
+# values, labels, and the most recent comments (to find the triage marker).
+query ($owner: String!, $repo: String!, $number: Int!) {
+  repository(owner: $owner, name: $repo) {
+    issue(number: $number) {
+      id
+      number
+      title
+      state
+      viewerCanSetFields
+      labels(first: 30) { nodes { name } }
+      issueFieldValues(first: 20) {
+        nodes {
+          __typename
+          ... on IssueFieldSingleSelectValue {
+            name
+            optionId
+            field { ... on IssueFieldSingleSelect { id name } }
+          }
+        }
+      }
+      comments(last: 50) { nodes { author { login } createdAt body } }
+    }
+  }
+}

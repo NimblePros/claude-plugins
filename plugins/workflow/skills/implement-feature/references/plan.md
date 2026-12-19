@@ -8,8 +8,9 @@ Repositories differ in where they keep plans and how they verify a build. Run:
 dotnet "${CLAUDE_PLUGIN_ROOT}/scripts/resolve-config.cs"
 ```
 
-It reads `<repo-root>/.claude/nimblepros.json` and any `NIMBLEPROS_*` environment
-variables, which take precedence. It prints the resolved settings, one per line, with
+It reads `<repo-root>/.tools/nimblepros/config.json`, the legacy
+`<repo-root>/.claude/nimblepros.json`, and any `NIMBLEPROS_*` environment variables. Environment
+variables take precedence over the `.tools` file, which takes precedence over the legacy file. It prints the resolved settings, one per line, with
 defaults already applied. If the command cannot run for any reason, use these defaults and
 carry on. Never stop to ask where files go.
 

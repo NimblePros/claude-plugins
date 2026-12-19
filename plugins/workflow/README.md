@@ -12,6 +12,7 @@ claude plugin install workflow@nimblepros
 | Skill | Invoke | What it covers |
 |---|---|---|
 | `feature-specification` | — | Generates a structured feature specification from a GitHub issue. |
+| `prioritize-work` | `/workflow:triage-issue` | Priority triage: detects the repo's priority convention (issue fields such as Priority and Effort, priority labels, or a Projects field), scores an issue against already-prioritized ones, sets the values, and comments with the rationale. |
 | `implement-feature` | — | End-to-end workflow for an issue: gather full context, triage scope (pivot to an open sub-issue or propose splitting an epic-sized issue), persist a phased plan, implement, get an independent agent review, verify, open a PR. |
 | `commit` | `/workflow:commit` | Generates a commit message following project conventions. |
 | `conventional-commit` | — | Conventional Commits message and PR title format. |
@@ -29,13 +30,17 @@ claude plugin install workflow@nimblepros
 ## Configuration
 
 Every skill works with no configuration. To override a default, add
-`.claude/nimblepros.json` to the repo:
+`.tools/nimblepros/config.json` to the repo. The location follows the
+[`.tools/` directory spec](https://tools-dir.github.io/spec/):
 
 ```json
 {
   "plansDir": "docs/implementation-plans",
   "specsDir": "docs/specs",
-  "verifyCommand": "dotnet BuildTestFormat.cs"
+  "verifyCommand": "dotnet BuildTestFormat.cs",
+  "priorityConvention": "issue-field `Priority` (Urgent > High > Medium > Low)",
+  "roadmapPath": "docs/roadmap.md",
+  "triageAutoApply": false
 }
 ```
 
@@ -44,15 +49,46 @@ Every skill works with no configuration. To override a default, add
 | `plansDir` | `.claude/plans` | `implement-feature` |
 | `specsDir` | `.claude/specs` | `feature-specification` |
 | `verifyCommand` | `dotnet build && dotnet test && dotnet format --verify-no-changes` | `implement-feature` |
+| `priorityConvention` | detected | `prioritize-work`. Prefer declaring it in `CLAUDE.md` (see below). |
+| `roadmapPath` | `ROADMAP.md`, if present | `prioritize-work`. A roadmap named in `CLAUDE.md` or `AGENTS.md` takes precedence. |
+| `triageAutoApply` | `false` | `prioritize-work`. `true` means unattended runs: no questions, and each step's fallback is taken instead. |
 
-Every key is optional; omitted keys use the default. Set `NIMBLEPROS_PLANS_DIR`,
-`NIMBLEPROS_SPECS_DIR`, or `NIMBLEPROS_VERIFY_COMMAND` to override a value for a single
-session — environment variables beat the config file.
+Every key is optional; omitted keys use the default. Each setting can also come from an
+environment variable named `NIMBLEPROS_` plus the key in upper snake case (for example
+`NIMBLEPROS_PLANS_DIR` or `NIMBLEPROS_TRIAGE_AUTO_APPLY`). Use one to override a value for a
+single session.
+
+**Precedence.** Highest first, decided key by key:
+
+1. the environment variable;
+2. `.tools/nimblepros/config.json`;
+3. `.claude/nimblepros.json`, the legacy location, which is still read;
+4. the default.
+
+A repo can move keys from the legacy file to `.tools/nimblepros/config.json` one at a time.
+Where both files set a key, the `.tools` value wins.
 
 Skills read these through `scripts/resolve-config.cs`, which applies the precedence and
 prints `key=value` lines. It runs identically under bash and PowerShell, and always exits
 `0`: a missing or malformed config falls back to defaults so a workflow never stalls on
 configuration.
+
+### Issue priority in `CLAUDE.md`
+
+`prioritize-work` detects a repo's priority convention, but a declaration in `CLAUDE.md` (or
+`AGENTS.md`) is faster and removes any guessing:
+
+```markdown
+## Issue priority
+
+Convention: issue-field `Priority` (Urgent > High > Medium > Low)
+Effort: issue-field `Effort` (High > Medium > Low)
+Roadmap: docs/roadmap.md
+Untriaged = no Priority value. Severity labels (`severity:*`) set a minimum priority.
+```
+
+`Convention:` can also be ``labels `P0` > `P1` > `P2` > `P3` `` or
+``project <number> field `Priority` (…)``. `Effort:` and `Roadmap:` are optional.
 
 ## Requirements
 
