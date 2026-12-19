@@ -59,8 +59,21 @@ The plugin's flagship loop:
 5. **Implement, review, verify**: work on a feature branch (never `main`) and write the tests
    the plan calls for. A separate review agent with fresh context checks the change, and all
    significant findings get addressed. Build, tests, and formatting must be clean.
-6. **Open the PR and summarize**: `gh pr create` with `Fixes #NNN`, then a chat summary that
-   includes the triage outcome. Invoking the skill, by the slash command or by asking Claude to
+   - **Every follow-up becomes an issue.** Deferred work, a known leftover, or a review finding
+     not done in the PR gets a new GitHub issue before the PR opens, however small. Its body
+     starts with "Follow-up from #NNN" and has its own scope and acceptance criteria, because
+     plans and PR bodies are not revisited. When it fits the scope of the implemented issue's
+     open parent, it becomes a sub-issue of that parent. The plan keeps the reasoning and cites
+     the issue number. A finding rejected on its merits needs only the recorded reason, and filing
+     an issue never counts as fixing a significant finding. Existing issues are reused rather than
+     duplicated, and an unfixed security finding on a public repository is reported privately
+     instead.
+   - Deferral wording such as "left for a follow-up" never appears in the plan, the PR, the
+     summary or a code comment without an issue number, except as `not filed: <reason>` when an
+     issue can't be filed (for example, you or the project don't allow creating issues).
+6. **Open the PR and summarize**: `gh pr create` with `Fixes #NNN` and a list of follow-up
+   issues (each then gets the PR number), then a chat summary that includes the triage outcome
+   and the follow-up issue numbers. Invoking the skill, by the slash command or by asking Claude to
    implement an issue, is your request for this PR, so Claude opens it without asking again, even
    where the environment allows PRs only when the user asks for one. It never merges or pushes
    to the default branch. To get a pushed branch and no PR, say so (for example "just push the
@@ -77,7 +90,7 @@ Its guardrails are worth quoting: "Never skip, weaken, or disable tests to get t
 
 ## Cross-references
 
-Step 4's independent review is exactly what the [review]({{< ref "review" >}}) skill provides.
+Step 5's independent review is exactly what the [review]({{< ref "review" >}}) skill provides.
 The plan format parallels [feature-specification]({{< ref "feature-specification" >}}) (but plans
 live in `.claude/plans/`, specs in `.claude/specs/`). The skill directs Claude to load any
 relevant domain skills during implementation — e.g.

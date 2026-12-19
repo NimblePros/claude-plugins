@@ -33,7 +33,9 @@ Write a phased, task-based markdown plan to the plan directory **before writing 
   - **Automated test requirements**: which behaviors get unit, integration, or e2e
     coverage, and in which test projects.
   - **A final review phase**: a review of the full change set by a **separate agent** with
-    fresh context, plus a task to address all significant findings.
+    fresh context, plus a task to address all significant findings and a task to file an
+    issue for every follow-up (see "Follow-ups" in [implement.md](implement.md)). The plan
+    lists each follow-up with its issue number.
   - **A final verification phase**: the application builds, all tests pass, and
     formatting is clean, confirmed by running the verify command.
 - Record any assumptions made because acceptance criteria were ambiguous.
