@@ -13,10 +13,15 @@
 //   4. Built-in default
 //
 // The two files are merged key by key, so a repo can move keys to the .tools
-// location one at a time. Prints one KEY=value line per setting on stdout and
-// nothing else. An empty value means "not set". Always exits 0: a missing or
-// malformed config falls back to defaults (with a note on stderr) so the
-// workflow never stalls.
+// location one at a time. <repo-root> is the nearest directory with a `.git`
+// directory or file that holds either config file; if none does, the nearest one.
+// That way a worktree uses its own config when it has one, and otherwise the
+// config of the repository it belongs to.
+//
+// Prints one KEY=value line per setting on stdout and nothing else. An empty
+// value means "not set". Boolean settings always print `true` or `false`.
+// Always exits 0: a missing or malformed config falls back to defaults (with a
+// note on stderr) so the workflow never stalls.
 
 using System.Text.Json;
 
@@ -30,20 +35,47 @@ var defaults = new Dictionary<string, string>
   ["triageAutoApply"] = "false",
 };
 
+var booleanKeys = new HashSet<string> { "triageAutoApply" };
+
 static string EnvNameFor(string key) =>
   "NIMBLEPROS_" + string.Concat(key.Select(c => char.IsUpper(c) ? "_" + c : $"{c}")).ToUpperInvariant();
 
+static string ToolsConfigPath(string root) => Path.Combine(root, ".tools", "nimblepros", "config.json");
+static string LegacyConfigPath(string root) => Path.Combine(root, ".claude", "nimblepros.json");
+
 static string FindRepoRoot()
 {
+  string? nearest = null;
   var dir = new DirectoryInfo(Directory.GetCurrentDirectory());
   while (dir is not null)
   {
     // `.git` is a directory in a normal clone and a file in a worktree or submodule.
     var git = Path.Combine(dir.FullName, ".git");
-    if (Directory.Exists(git) || File.Exists(git)) return dir.FullName;
+    if (Directory.Exists(git) || File.Exists(git))
+    {
+      nearest ??= dir.FullName;
+      if (File.Exists(ToolsConfigPath(dir.FullName)) || File.Exists(LegacyConfigPath(dir.FullName)))
+        return dir.FullName;
+    }
     dir = dir.Parent;
   }
-  return Directory.GetCurrentDirectory();
+  return nearest ?? Directory.GetCurrentDirectory();
+}
+
+string? Normalize(string key, string? value, string source)
+{
+  if (string.IsNullOrWhiteSpace(value)) return null;
+  value = value.Trim();
+  if (!booleanKeys.Contains(key)) return value;
+
+  switch (value.ToLowerInvariant())
+  {
+    case "true" or "1" or "yes" or "on": return "true";
+    case "false" or "0" or "no" or "off": return "false";
+    default:
+      Console.Error.WriteLine($"note: {key}={value} from {source} is not a boolean; ignoring it.");
+      return null;
+  }
 }
 
 Dictionary<string, string> ReadConfig(string path)
@@ -71,7 +103,7 @@ Dictionary<string, string> ReadConfig(string path)
         _ => null,
       };
 
-      if (!string.IsNullOrWhiteSpace(text)) values[key] = text;
+      if (Normalize(key, text, path) is { } normalized) values[key] = normalized;
     }
   }
   catch (Exception ex) when (ex is JsonException or IOException or UnauthorizedAccessException)
@@ -83,12 +115,13 @@ Dictionary<string, string> ReadConfig(string path)
 }
 
 var root = FindRepoRoot();
-var toolsConfig = ReadConfig(Path.Combine(root, ".tools", "nimblepros", "config.json"));
-var legacyConfig = ReadConfig(Path.Combine(root, ".claude", "nimblepros.json"));
+var toolsConfig = ReadConfig(ToolsConfigPath(root));
+var legacyConfig = ReadConfig(LegacyConfigPath(root));
 
 foreach (var (key, fallback) in defaults)
 {
-  var value = Environment.GetEnvironmentVariable(EnvNameFor(key)) is { Length: > 0 } fromEnv ? fromEnv.Trim()
+  var envName = EnvNameFor(key);
+  var value = Normalize(key, Environment.GetEnvironmentVariable(envName), envName) is { } fromEnv ? fromEnv
             : toolsConfig.TryGetValue(key, out var toolsValue) ? toolsValue
             : legacyConfig.TryGetValue(key, out var legacyValue) ? legacyValue
             : fallback;

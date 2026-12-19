@@ -21,8 +21,8 @@ asking again, with these exceptions, which come from the skill's guardrails:
 
 Flags:
 
-- `--dry-run` reports the proposed values, changes nothing, and posts nothing. It wins over
-  `--auto-approve`.
+- `--dry-run` reports the proposed values and writes nothing anywhere: no fields, labels, or
+  comments, and no edits to `CLAUDE.md` or `AGENTS.md`. It wins over `--auto-approve`.
 - `--auto-approve` is for unattended runs: never ask the user anything, and take each step's
   fallback instead. `triageAutoApply=true` in config does the same.
 
@@ -47,7 +47,7 @@ skill then treats every config key as unset.
 
 ## Phases 1–3
 
-Follow the `prioritize-work` skill. With `--dry-run`, stop before its step 3 writes anything,
-and report the values it would have set.
+Follow the `prioritize-work` skill. With `--dry-run`, run it as a dry run: it may read
+anything, but at every step where it would write, report what it would have written.
 
 </process>

@@ -58,12 +58,11 @@ Look for a single-select field named `Priority`; the match ignores case. Its opt
 `priority`, where `1` is the most important. A single-select field named `Effort` is the effort
 convention; its option `1` is the most effort.
 
-Issue fields are defined for the whole organization, so they also show up in repositories that
-never use them. Use them as the convention if either of these is true:
-
-- some issue in the repository has a `Priority` value (check with `list-issues.graphql` in
-  [rubric.md](rubric.md)), or
-- no priority labels are in use (step 3 finds none).
+Issue fields are defined for the whole organization, so a repository has them even if it
+never uses them. Use them as the convention only if some issue in the repository has a
+`Priority` value. Check with `list-issues.graphql` (see [rubric.md](rubric.md)), first open
+issues, then closed ones. If none has a value, note that the fields exist and go on to the next
+check.
 
 If `viewerCanSeeIssueFields` is false, or the field's `visibility` hides it from you, you can't
 use issue fields. Fall through to the next check.
@@ -85,37 +84,43 @@ Rank them in this order:
 - by number for `P0`–`P4`, where `P0` is highest;
 - otherwise critical/urgent > high > medium/normal > low.
 
-A label set that is in use beats one that is only defined. To check use, run
-`gh issue list --label <name> --state all --limit 1`. Ignore `severity:*` labels here.
+Use the label set as the convention only if some issue carries one of its labels. To check, run
+`gh issue list --label "<name>" --state all --limit 1` for each label. Note a label set that is
+defined but unused, and go on to the next check. Ignore `severity:*` labels here.
 
 ### 4. Projects v2
 
 Use this only if the token has the `read:project` scope (`gh auth status` lists the scopes).
-List the projects the repository's issues belong to and look for a single-select `Priority`
-field:
+List the owner's projects and look for a single-select `Priority` field. Use it only if
+items from this repository have a value in it:
 
 ```bash
-gh project list --owner '{owner}' --format json
-gh project field-list <number> --owner '{owner}' --format json
+gh project list --owner <owner> --format json
+gh project field-list <number> --owner <owner> --format json
+gh project item-list <number> --owner <owner> --limit 1000 --format json
 ```
 
 If the scope is missing, say that this check was skipped and why. Never ask the user to change
 the token's scopes as part of a triage run.
 
-### 5. Nothing found
+### 5. Nothing in use
 
-- **Interactive:** ask the user which convention to use. Recommend issue fields if the
-  repository belongs to an organization (the defaults are `Priority`: Urgent/High/Medium/Low
-  and `Effort`: High/Medium/Low). Otherwise recommend `P0`–`P3` labels. Create nothing until
-  the user picks one.
-- **Auto-approve:** stop. Report that no convention was found, and apply nothing.
+No declaration, and no convention that any issue uses yet.
+
+- **Interactive:** ask the user which convention to use. Offer the ones that exist but are
+  unused: issue fields, a defined label set, or a Projects field. If the repository belongs to
+  an organization, recommend issue fields; the defaults are `Priority`
+  (Urgent/High/Medium/Low) and `Effort` (High/Medium/Low). Otherwise recommend `P0`–`P3`
+  labels. Create nothing until the user picks one, and nothing at all in a dry run.
+- **Auto-approve:** stop. Report that no convention is in use, list the candidates, and
+  suggest declaring one in `CLAUDE.md` or in the `priorityConvention` setting. Apply nothing.
 
 ### Record what you detected
 
-If the convention came from checks 2–4, propose adding the `## Issue priority` section to
+If the convention came from checks 2–5, propose adding the `## Issue priority` section to
 `CLAUDE.md` (or to `AGENTS.md`, if the repository uses that and not `CLAUDE.md`), so later runs
-skip detection. Ask before editing the file. With auto-approve on, put the proposed section in
-the result instead of editing.
+skip detection. Ask before editing the file. With auto-approve on, or in a dry run, put the
+proposed section in the result instead of editing.
 
 ## Find the roadmap
 

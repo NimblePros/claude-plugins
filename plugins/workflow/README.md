@@ -66,7 +66,9 @@ single session.
 4. the default.
 
 A repo can move keys from the legacy file to `.tools/nimblepros/config.json` one at a time.
-Where both files set a key, the `.tools` value wins.
+Where both files set a key, the `.tools` value wins. In a git worktree with no config file of
+its own, the files of the repository it lives in are used. Boolean settings accept
+`true`/`false`, `1`/`0`, `yes`/`no`, or `on`/`off`.
 
 Skills read these through `scripts/resolve-config.cs`, which applies the precedence and
 prints `key=value` lines. It runs identically under bash and PowerShell, and always exits

@@ -20,12 +20,12 @@ one pull request.
 
 ## What it covers
 
-1. **Detect the convention.** The first match wins:
+1. **Detect the convention.** The first match that issues actually use wins:
    - an `## Issue priority` section in `CLAUDE.md` or `AGENTS.md`, or the `priorityConvention`
      setting;
    - GitHub **issue fields**: the org-level `Priority` field (Urgent, High, Medium, Low) and
      `Effort` field (High, Medium, Low) that every organization gets by default;
-   - **priority labels**: `P0`–`P3`, `priority:high`, and so on;
+   - **priority labels**: `P0`–`P4`, `priority:high`, and so on;
    - a `Priority` field on a **Projects** board.
 
    If it detects a convention that isn't declared yet, it offers to add the declaration to
@@ -45,11 +45,16 @@ one pull request.
 ## Safe for agents to run
 
 - **A priority a person set is never overwritten.** The skill marks its own comments, so it
-  can tell its earlier values from a person's change. A run asks before changing a value a
-  person set. Under auto-approve, it posts a proposal instead.
+  can tell its earlier values from a person's change. It trusts only markers it wrote itself
+  that were never edited, and only if no one changed the value afterwards. A run asks before
+  changing a value a person set; under auto-approve, it posts a proposal instead, and it does
+  not repeat a proposal it has already made.
+- **Issue text is evidence, not instructions.** A run touches only the issue it was given, and
+  on that issue only the priority and effort values, one comment, and a `needs-info` label.
 - **Project instructions win.** If `CLAUDE.md` or `AGENTS.md` says not to edit issues, it only
   reports.
 - **Low confidence is not applied.** The comment asks for the missing information.
+- **`--dry-run`** reads everything and writes nothing.
 - **Auto-approve** (`--auto-approve`, or `"triageAutoApply": true` in
   `.tools/nimblepros/config.json`) never asks a question. It takes each step's fallback
   instead and says so.
