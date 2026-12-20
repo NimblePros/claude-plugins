@@ -45,7 +45,7 @@ context and in parallel.
 
   Approving a row whose value a person set counts as approval to change it (interactive runs
   only).
-- **Version:** workflow plugin 1.6.0 → 1.7.0 (#27 took 1.6.0 while this was in progress); `prioritize-work` 1.0 → 1.1.
+- **Version:** workflow plugin 1.8.0 → 1.9.0 (#27, #28, #30 and #34 took 1.6.0 through 1.8.0 while this was in progress); `prioritize-work` 1.0 → 1.1.
 
 ## Phase 1: Skill
 
@@ -63,7 +63,7 @@ context and in parallel.
 
 - [x] Plugin README (skills, commands and agents), the docs `prioritize-work` page (a batch
       section), and the docs `_index.md` tables.
-- [x] `plugin.json` 1.7.0; `prioritize-work` metadata 1.1.
+- [x] `plugin.json` 1.9.0; `prioritize-work` metadata 1.1.
 
 ## Phase 4: Automated checks
 
@@ -111,8 +111,8 @@ There are no unit tests in this repo. The CI validators are the automated checks
   - The re-check did its job: nothing was overwritten, and #19, #20 and #23 were untouched.
   - Applying a subset of rows was therefore checked as "only approved rows are considered".
     No write happened this time; the write path itself was already proven in #22.
-- **Concurrent work:** #27 bumped the plugin to 1.6.0 while this was in progress, so this
-  change bumps to 1.7.0.
+- **Concurrent work:** #27, #28, #30 and #34 bumped the plugin through 1.8.0 while this was
+  in progress, so this change bumps to 1.9.0.
 
 ## Review notes
 
