@@ -6,14 +6,25 @@ date: 2026-08-13
 weight: 20
 ---
 
-> End-to-end workflow for implementing, fixing, or otherwise working on a specific GitHub issue.
-> Fetches full issue context with the gh CLI, triages scope (pivoting to an open sub-issue, or
-> proposing a split when an issue is epic-sized), produces a phased implementation plan,
-> implements it, gets an independent agent review, verifies build/tests/format, and opens a pull
-> request that references the issue.
+> End-to-end workflow for implementing, fixing, or otherwise working on a GitHub issue, or for
+> choosing the next issue when none is named. Fetches full issue context with the gh CLI, triages
+> scope (pivoting to an open sub-issue, or proposing a split when an issue is epic-sized),
+> produces a phased implementation plan, implements it, gets an independent agent review, verifies
+> build/tests/format, and opens a pull request that references the issue.
 
 Invoke with `/workflow:implement <issue-number-or-url>`, or with no argument to let it choose
 the issue.
+
+You don't have to name the skill. Any request to do the work a GitHub issue describes should
+start it, for example:
+
+- "implement issue 123" or "implement #123"
+- "fix #123" or "fix bug 45"
+- "complete issue 123" or "finish #123"
+- an issue URL with "implement this"
+
+It won't start when you only ask to read, summarize, comment on, label or prioritize an issue, for
+a pull request's review feedback, or for a bug tracked outside GitHub.
 
 ## What it covers
 
