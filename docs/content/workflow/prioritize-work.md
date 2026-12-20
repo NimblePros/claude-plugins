@@ -55,7 +55,9 @@ one pull request.
 
 1. **Shared setup, done once.** Detect the convention and the roadmap, and build one
    calibration set of already-prioritized issues.
-2. **Select and score.** Issues are taken oldest first, up to `--max` (default 30). More than
+2. **Select and score.** Issues are taken oldest first, up to `--max` (default 30).
+   `--untriaged` skips issues still waiting on an answer to a low-confidence question, so
+   old, vague issues can't block newer ones. More than
    10 issues are split into chunks of about 10, and each chunk goes to a read-only
    `triage-agent`, up to 4 in parallel. Every chunk gets the same calibration set, so all
    chunks score on the same scale.
@@ -64,7 +66,10 @@ one pull request.
 4. **Approve.** Reply `all`, `none`, a list of issue numbers, or an edit such as `#18 High`.
    Only approved rows are touched. Approving a `⚠ person` row is your approval to change it.
    Under `--auto-approve`, every row is applied without asking. A row whose value a person set
-   becomes a proposal comment instead, and a proposal is never repeated.
+   becomes a proposal comment instead, and a proposal is never repeated. On an issue whose
+   author has no role in the repository, the top level is capped at the second level until a
+   maintainer confirms it. A value you type in the approval reply counts as yours, so later
+   runs leave it alone.
 5. **Apply and report.** Each approved row's values are checked again just before writing. A
    row that changed since the table was built is skipped.
 

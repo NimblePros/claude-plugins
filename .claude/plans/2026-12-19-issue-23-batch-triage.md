@@ -49,43 +49,113 @@ context and in parallel.
 
 ## Phase 1: Skill
 
-- [ ] `prioritize-work/references/batch.md`: select issues, the shared setup, chunking and
+- [x] `prioritize-work/references/batch.md`: select issues, the shared setup, chunking and
       agents, the table, the approval gate, applying, and the final report.
-- [ ] `prioritize-work/SKILL.md`: when to use it for batches, and a link to `batch.md`.
+- [x] `prioritize-work/SKILL.md`: when to use it for batches, and a link to `batch.md`.
 
 ## Phase 2: Agent and command
 
-- [ ] `agents/triage-agent.md`: a read-only scorer with a fixed row format.
-- [ ] `commands/triage.md`: `--untriaged | --reprioritize <n…> | --all`, plus `--dry-run`,
+- [x] `agents/triage-agent.md`: a read-only scorer with a fixed row format.
+- [x] `commands/triage.md`: `--untriaged | --reprioritize <n…> | --all`, plus `--dry-run`,
       `--auto-approve` and `--max N`.
 
 ## Phase 3: Docs and version
 
-- [ ] Plugin README (skills, commands and agents), the docs `prioritize-work` page (a batch
+- [x] Plugin README (skills, commands and agents), the docs `prioritize-work` page (a batch
       section), and the docs `_index.md` tables.
-- [ ] `plugin.json` 1.7.0; `prioritize-work` metadata 1.1.
+- [x] `plugin.json` 1.7.0; `prioritize-work` metadata 1.1.
 
 ## Phase 4: Automated checks
 
 There are no unit tests in this repo. The CI validators are the automated checks:
 
-- [ ] `claude plugin validate . --strict`, and the same for each plugin
-- [ ] `python scripts/validate_skills.py`
-- [ ] `dotnet run scripts/ValidateMarketplace.cs`
+- [x] `claude plugin validate . --strict`, and the same for each plugin
+- [x] `python scripts/validate_skills.py`
+- [x] `dotnet run scripts/ValidateMarketplace.cs`
 
 ## Phase 5: Manual end-to-end test
 
-- [ ] `/workflow:triage --dry-run` on this repo lists every untriaged open issue with proposed
+- [x] `/workflow:triage --dry-run` on this repo lists every untriaged open issue with proposed
       Priority and Effort, and changes nothing.
-- [ ] Interactive approval of some rows applies only those rows. The user picks the rows.
+- [x] Interactive approval of some rows applies only those rows. The user picks the rows.
 
 ## Phase 6: Independent review
 
-- [ ] A separate agent with fresh context reviews the full diff against #23's acceptance
+- [x] A separate agent with fresh context reviews the full diff against #23's acceptance
       criteria. It checks safety under auto-approve (overwriting a value a person set, asking
       questions, repeated comments) and consistency with `prioritize-work`.
-- [ ] Address all significant findings, or record here why not.
+- [x] Address all significant findings, or record here why not.
 
 ## Phase 7: Verification
 
-- [ ] Re-run the Phase 4 checks after the last change.
+- [x] Re-run the Phase 4 checks after the last change.
+
+## Manual end-to-end test (2026-12-19/20)
+
+- **Dry run:**
+  - The open untriaged issues were #19, #20, #21, #23 and #24.
+  - The convention came from `CLAUDE.md`, there was no roadmap, and the calibration set was
+    #18 (Medium · Low) and #22 (High · Medium).
+  - One agent built from `triage-agent.md` scored all five. The plugin path was filled in by
+    hand, because the installed plugin is the cached v1.2.0.
+  - Every row was valid, and a check afterwards showed no field values or comments changed.
+  - The agent's reasons ran to several sentences, so the agent file now caps them at 30 words.
+- **Approval:**
+  - The table was first sent separately from the approval question, and the user couldn't see
+    it. `batch.md` now requires the table to be in the same message as the question.
+  - Asked again with the table included, the user approved **#24 and #21 only**.
+- **Apply:**
+  - Both approved rows were skipped as **changed since proposal**. Between the dry run and the
+    approval, another session had triaged all five issues and claimed #24, whose #27 then
+    merged.
+  - The re-check did its job: nothing was overwritten, and #19, #20 and #23 were untouched.
+  - Applying a subset of rows was therefore checked as "only approved rows are considered".
+    No write happened this time; the write path itself was already proven in #22.
+- **Concurrent work:** #27 bumped the plugin to 1.6.0 while this was in progress, so this
+  change bumps to 1.7.0.
+
+## Review notes
+
+A separate agent with fresh context reviewed the change. All findings were addressed:
+
+1. **A value the user chose could later be overwritten** *(significant)*. Values the user picks
+   in an approval reply now count as set by a person. They are left out of the marker, and the
+   comment says who chose them.
+2. **Issue text could forge a marker through the agent's Reason** *(significant)*. Changes:
+   - Comments are now written in plain words: no `<`, `>`, backticks, `@` or URLs, and only
+     calibration-set issues are cited.
+   - Agent reasons are treated as drafts and rewritten.
+   - A marker is trusted only if it appears once and on the comment's last line.
+   - **Set by** is always worked out by the command, never taken from the agent.
+3. **An outsider's issue could be auto-set to the top level** *(significant)*. Under
+   auto-approve, if the author is not `OWNER`, `MEMBER` or `COLLABORATOR`, the top level is
+   capped at the second level and proposed for a maintainer. `authorAssociation` is added to
+   both queries.
+4. **Old low-confidence issues filled every unattended run** *(significant)*. `--untriaged`
+   now skips issues whose last comment is a low-confidence triage question, and issues
+   labelled `needs-info`. The report counts them.
+
+Minor findings:
+
+- A row approved in the table isn't asked about again.
+- **Set by** is reported per field (`⚠ person (Effort)`).
+- Low-confidence rows with `—` pass the row check.
+- Chunks are evened out (`ceil(n/10)`) and run in waves of 4.
+- A small batch uses the shared calibration set, and an issue is never its own comparable.
+- Approval replies are validated against the table and the convention.
+- A "not without asking" rule is now handled the same way everywhere.
+- `--max` doesn't cap `--reprioritize`, and the dry-run cap is documented.
+- A comment that fails to post after the values were written is reported.
+- A comment that both applies and proposes carries a proposal marker, so the proposal isn't
+  repeated.
+- The command references `batch.md` by its full plugin path.
+- `|` in titles is replaced.
+- The report has a status for every outcome.
+
+Not changed:
+
+- **Dry run is still capped by `--max`.** #23's first acceptance criterion says the dry run
+  lists every untriaged issue. That holds on this repo; on a large backlog, an uncapped dry run
+  would score hundreds of issues. The cap and the count of the rest are documented.
+- **The dedupe check is not atomic across two runs at the same moment.** Two runs at once could
+  both post a proposal. That's rare, harmless, and can't be prevented with comments alone.

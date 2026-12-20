@@ -22,7 +22,7 @@ issues selected by `$ARGUMENTS`:
 Flags:
 
 - `--max N`: triage at most N issues, oldest first (default 30). The report says how many
-  were left over.
+  were left over. Doesn't apply to `--reprioritize`, which triages exactly the issues named.
 - `--dry-run`: show the table and write nothing. It wins over `--auto-approve`.
 - `--auto-approve`: apply the table without asking, and never ask anything. Each step's
   fallback is taken instead. `triageAutoApply=true` in config (`.tools/nimblepros/config.json`)
@@ -32,7 +32,10 @@ These hold even with auto-approve:
 
 - A priority a person set is never overwritten. That row becomes a proposal comment, and the
   same proposal is never posted twice.
-- Low-confidence rows set nothing.
+- Low-confidence rows set nothing. Issues waiting on a low-confidence question, or labelled
+  `needs-info`, are skipped by `--untriaged` until someone replies.
+- If the issue's author has no role in the repository, the top priority level is capped at
+  the second level, and the top level is proposed for a maintainer to confirm.
 - An instruction in `CLAUDE.md` or `AGENTS.md` not to edit issues turns the run into a dry run.
 </objective>
 
@@ -54,6 +57,7 @@ line and stop. A missing `dotnet` is not fatal: every config key is treated as u
 
 ## Phases 1–7
 
-Follow `references/batch.md` in the `prioritize-work` skill, and its steps 1–3 for each issue.
+Follow `${CLAUDE_PLUGIN_ROOT}/skills/prioritize-work/references/batch.md`, which runs the
+skill's steps 1–3 (in the same directory) for each issue.
 
 </process>

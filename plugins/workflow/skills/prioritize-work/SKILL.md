@@ -76,8 +76,9 @@ Then name the convention you used and where you found it, and whether a roadmap 
   for how to tell a value a person set from one this skill set).
 - **Project instructions win.** Read `CLAUDE.md`, `.claude/CLAUDE.md`, and `AGENTS.md` at the
   repository root, even if one of them is already loaded. If any of them says not to edit
-  issues, or not to edit them without asking, report the proposed values and apply nothing.
-  Auto-approve does not override that.
+  issues, report the proposed values and apply nothing. If it says not to edit them without
+  asking, an interactive run may apply only what the user explicitly approves in this run.
+  Auto-approve applies nothing in either case.
 - **Ask before editing `CLAUDE.md` or `AGENTS.md`**, every time. With auto-approve on, or in a
   dry run, only mention the suggested edit in the result.
 - **One priority per issue.** When the convention uses labels, remove the old priority label when

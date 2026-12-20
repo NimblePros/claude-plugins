@@ -1,7 +1,10 @@
 # Issues in one state (OPEN or CLOSED), oldest first, with labels, milestone and issue
 # field values. Used to calibrate against already-prioritized issues and to find
 # untriaged ones. Page with -F cursor=<endCursor> while hasNextPage is true.
+# `authorAssociation` says whether the author has a role in the repository; the last
+# comment lets batch triage skip issues still waiting on a low-confidence question.
 query ($owner: String!, $repo: String!, $states: [IssueState!], $cursor: String) {
+  viewer { login }
   repository(owner: $owner, name: $repo) {
     issues(first: 50, after: $cursor, states: $states, orderBy: { field: CREATED_AT, direction: ASC }) {
       pageInfo { hasNextPage endCursor }
@@ -9,8 +12,10 @@ query ($owner: String!, $repo: String!, $states: [IssueState!], $cursor: String)
         number
         title
         createdAt
+        authorAssociation
         labels(first: 20) { nodes { name } }
         milestone { title dueOn }
+        comments(last: 1) { nodes { author { login } body } }
         issueFieldValues(first: 20) {
           nodes {
             __typename
