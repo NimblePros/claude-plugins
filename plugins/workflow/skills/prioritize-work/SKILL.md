@@ -1,9 +1,9 @@
 ---
 name: prioritize-work
-description: Assigns a priority (and effort, where the repository tracks it) to a GitHub issue. Detects the repository's priority convention (GitHub issue fields such as Priority and Effort, P0–P3 or priority labels, or a Projects field), scores the issue for value, risk of not acting, and roadmap fit against issues that already have a priority, then writes the values back with a short rationale comment. Use when asked to triage, prioritize, or re-prioritize an issue, or to work out which priority convention a repository uses.
+description: Assigns a priority (and effort, where the repository tracks it) to a GitHub issue. Detects the repository's priority convention (GitHub issue fields such as Priority and Effort, P0–P3 or priority labels, or a Projects field), scores the issue for value, risk of not acting, and roadmap fit against issues that already have a priority, then writes the values back with a short rationale comment. Also triages many issues at once (all untriaged issues, a list to re-prioritize, or every open issue) behind a proposal table and an approval gate, with optional auto-approve for unattended runs. Use when asked to triage, prioritize, or re-prioritize one or more issues, or to work out which priority convention a repository uses.
 metadata:
   author: nimblepros
-  version: "1.0"
+  version: "1.1"
   spec: agentskills.io
 compatibility: Requires git, an authenticated gh CLI, and access to the relevant GitHub repository. Projects v2 fields also need the read:project scope. The optional configuration resolver needs the .NET 10 SDK.
 ---
@@ -21,11 +21,15 @@ This is **priority triage**. It is a different thing from the scope triage in st
 - Asked to triage or prioritize an issue, or to say how important it is.
 - Asked to re-prioritize an issue that already has a priority.
 - Asked which priority convention a repository uses, or to set one up.
+- Asked to triage several issues, every untriaged issue, or the whole backlog. Use the batch
+  procedure in [references/batch.md](references/batch.md).
 - Another skill, command, or agent needs a priority for an issue.
 
 ## Inputs
 
-- The issue, by number or URL.
+- The issue, by number or URL. For more than one issue, follow
+  [references/batch.md](references/batch.md), which runs these same steps with the shared work
+  done once.
 - **Dry run**, when asked for: report what would be set, and write nothing at all. That means
   no fields, labels, or comments, no edits to `CLAUDE.md` or `AGENTS.md`, and no new labels.
 - **Auto-approve** is on when the user said so, when the command got `--auto-approve`, or when

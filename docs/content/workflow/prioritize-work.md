@@ -1,7 +1,7 @@
 ---
 title: "prioritize-work"
 description: "Priority triage for GitHub issues: detect the repo's convention, score against already-prioritized issues, set Priority and Effort"
-summary: "/workflow:triage-issue — give an issue the priority it deserves, with a rationale"
+summary: "/workflow:triage-issue and /workflow:triage — give issues the priority they deserve, with a rationale"
 date: 2026-12-19
 weight: 15
 ---
@@ -11,8 +11,9 @@ weight: 15
 > roadmap fit against issues that already have a priority, then writes the values back with a
 > short rationale comment.
 
-Invoke with `/workflow:triage-issue <issue-number-or-url>`. Add `--dry-run` to see the result
-without changing anything, or `--auto-approve` for unattended runs.
+Invoke with `/workflow:triage-issue <issue-number-or-url>` for one issue, or with
+[`/workflow:triage`](#batch-triage) for many. Add `--dry-run` to see the result without
+changing anything, or `--auto-approve` for unattended runs.
 
 This is *priority* triage. It is separate from the scope triage in
 [implement-feature]({{< ref "implement-feature" >}}), which decides whether an issue fits in
@@ -41,6 +42,33 @@ one pull request.
 4. **Apply and explain.** It sets the issue fields, or swaps the label, or edits the Projects
    field. Then it posts one comment with the values, the rationale, and the issues it compared
    against.
+
+## Batch triage
+
+```bash
+/workflow:triage                       # every untriaged open issue (default: --untriaged)
+/workflow:triage --reprioritize 12 31  # re-check these issues
+/workflow:triage --all --max 50        # every open issue, at most 50 per run
+/workflow:triage --dry-run             # show the table, write nothing
+/workflow:triage --auto-approve        # unattended: apply without asking
+```
+
+1. **Shared setup, done once.** Detect the convention and the roadmap, and build one
+   calibration set of already-prioritized issues.
+2. **Select and score.** Issues are taken oldest first, up to `--max` (default 30). More than
+   10 issues are split into chunks of about 10, and each chunk goes to a read-only
+   `triage-agent`, up to 4 in parallel. Every chunk gets the same calibration set, so all
+   chunks score on the same scale.
+3. **Propose.** One table shows each issue's current and proposed Priority · Effort,
+   confidence, who set the current value (`⚠ person` for a value a person set), and a reason.
+4. **Approve.** Reply `all`, `none`, a list of issue numbers, or an edit such as `#18 High`.
+   Only approved rows are touched. Approving a `⚠ person` row is your approval to change it.
+   Under `--auto-approve`, every row is applied without asking. A row whose value a person set
+   becomes a proposal comment instead, and a proposal is never repeated.
+5. **Apply and report.** Each approved row's values are checked again just before writing. A
+   row that changed since the table was built is skipped.
+
+The agents only read. All writes happen in the command, after approval.
 
 ## Safe for agents to run
 

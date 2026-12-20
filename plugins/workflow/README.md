@@ -12,7 +12,7 @@ claude plugin install workflow@nimblepros
 | Skill | Invoke | What it covers |
 |---|---|---|
 | `feature-specification` | — | Generates a structured feature specification from a GitHub issue. |
-| `prioritize-work` | `/workflow:triage-issue` | Priority triage: detects the repo's priority convention (issue fields such as Priority and Effort, priority labels, or a Projects field), scores an issue against already-prioritized ones, sets the values, and comments with the rationale. |
+| `prioritize-work` | `/workflow:triage-issue`, `/workflow:triage` | Priority triage: detects the repo's priority convention (issue fields such as Priority and Effort, priority labels, or a Projects field), scores issues against already-prioritized ones, sets the values, and comments with the rationale. `/workflow:triage` handles a batch (untriaged, re-prioritize, or all) behind an approval table, with `--auto-approve` for unattended runs. |
 | `choose-issue` | `/workflow:choose-issue` | Chooses the next issue to work on: Urgent work first (including anything blocking Urgent work), then finishing features already started, then new work by priority, milestone, what it unblocks, effort, and age. Read-only by default; `--implement` starts on the pick. |
 | `implement-feature` | `/workflow:implement` | End-to-end workflow for an issue: with none named, choose the next issue with `choose-issue`; gather full context, triage scope (pivot to an open sub-issue or propose splitting an epic-sized issue), persist a phased plan, implement, get an independent agent review, verify, open a PR. |
 | `commit` | `/workflow:commit` | Generates a commit message following project conventions. |
@@ -27,6 +27,7 @@ claude plugin install workflow@nimblepros
 | `issue-agent` | Reads backlog items, breaks issues into subtasks, updates issues with checklists. |
 | `spec-agent` | Turns GitHub issues into implementation-ready specs committed to the repo. |
 | `pr-agent` | Runs final quality checks and opens a draft PR using the repo's PR template. |
+| `triage-agent` | Read-only priority scorer for a chunk of issues; `/workflow:triage` runs several in parallel and applies the approved rows itself. |
 
 ## Configuration
 
@@ -52,7 +53,7 @@ Every skill works with no configuration. To override a default, add
 | `verifyCommand` | `dotnet build && dotnet test && dotnet format --verify-no-changes` | `implement-feature` |
 | `priorityConvention` | detected | `prioritize-work`. Prefer declaring it in `CLAUDE.md` (see below). |
 | `roadmapPath` | `ROADMAP.md`, if present | `prioritize-work`. A roadmap named in `CLAUDE.md` or `AGENTS.md` takes precedence. |
-| `triageAutoApply` | `false` | `prioritize-work`, and `choose-issue` in pick mode. `true` means unattended runs: no questions, and each step's fallback is taken instead. |
+| `triageAutoApply` | `false` | `prioritize-work`, `/workflow:triage-issue`, `/workflow:triage`, and `choose-issue` in pick mode. `true` means unattended runs: no questions, each step's fallback is taken instead, and batch tables apply without approval. |
 
 Every key is optional; omitted keys use the default. Each setting can also come from an
 environment variable named `NIMBLEPROS_` plus the key in upper snake case (for example
