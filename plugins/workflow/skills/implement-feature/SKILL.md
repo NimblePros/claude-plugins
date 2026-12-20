@@ -3,7 +3,7 @@ name: implement-feature
 description: End-to-end workflow for implementing, fixing, or otherwise working on a specific GitHub issue, or for choosing the next issue to work on when none is named. Chooses the highest-priority eligible issue when asked to pick one, fetches full issue context with the gh CLI, triages scope (pivoting to an open sub-issue, or proposing a split when an issue is epic-sized), produces a phased implementation plan, implements it, gets an independent agent review, verifies build/tests/format, and opens a pull request that references the issue. Use whenever asked to implement, fix, or work on a GitHub issue by number or URL, to choose an issue and implement it, or to check whether an issue or epic is ready to implement.
 metadata:
   author: nimblepros
-  version: "1.5"
+  version: "1.6"
   spec: agentskills.io
 compatibility: Requires git, an authenticated gh CLI, and access to the relevant GitHub repository. The optional configuration resolver needs the .NET 10 SDK.
 ---
@@ -79,6 +79,14 @@ settled which issue you are implementing.
 - Do not claim the work is complete unless the verify command ran cleanly after the last
   code change. Never skip, weaken, or disable tests to get to green.
 - Do not mark review findings as addressed without changing the code or recording an
-  explicit reason for skipping them.
+  explicit reason for skipping them in the plan file.
+- Every follow-up (deferred work, a known leftover, or a review finding not done in this PR,
+  whatever its size) gets a new GitHub issue before the PR is opened. A finding rejected on its
+  merits needs only the recorded reason. Filing an issue does not address a significant
+  finding. See "Follow-ups" in
+  [references/implement.md](references/implement.md).
+- Never write "left for a follow-up", "out of scope for now", "TODO later" or similar in the plan,
+  the PR, the summary or a code comment the change adds without the follow-up's issue number
+  beside it. The one exception is `not filed: <reason>`, when an issue can't be filed.
 - Report failures honestly. If tests fail, the review surfaced unresolved problems, or
   triage changed the target issue, say so in the summary.
