@@ -9,6 +9,7 @@ query ($owner: String!, $repo: String!, $number: Int!) {
       number
       title
       state
+      authorAssociation
       viewerCanSetFields
       labels(first: 30) { nodes { name } }
       issueFieldValues(first: 20) {
