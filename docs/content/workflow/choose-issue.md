@@ -49,6 +49,42 @@ then milestone due date, then how many issues it unblocks, then effort (lowest f
 With no priority convention, it still ranks by started work, milestone, what an issue unblocks,
 and age, and says so. It never asks you to set one up.
 
+## Dependency work
+
+Before ranking, it runs a read-only scan of the repository's dependency health, and problems
+compete with issues as **dependency work**:
+
+| Item | Ranked as |
+|---|---|
+| Open Dependabot alerts, grouped by package and manifest | Worst `critical` → the top level, `high` → the second, otherwise the middle |
+| Routine bot PR (Dependabot or Renovate) with failing checks | The middle level |
+| Routine bot PR that is **stale**: not failing, and not updated for more than `dependencyStalePrDays` days (default 14) | The lowest level |
+| No Dependabot or Renovate configuration | The lowest level |
+
+A critical alert ranks with Urgent issues. Everything else is new work, so a feature already
+started still finishes first. An item that ties with an issue goes after it. With no priority
+convention, items go after all new-work issues.
+
+**Updates above the auto-update level** (every major version, by default) follow the
+[dependency policy](https://github.com/NimblePros/claude-plugins/blob/main/plugins/workflow/references/dependency-policy.md):
+each gets its own issue. A bot PR like that with no issue referencing it is listed under
+"Dependency updates needing an issue". It isn't picked as work.
+
+Nothing is filed or claimed silently. The report only lists. When starting work on a dependency
+item, or filing a tracking issue for a major update, it asks first. With `triageAutoApply` on, it
+files the issue without asking, with at most five tracking issues per run. Either way it then
+works through that issue like any other. An advisory's description is never copied into an
+issue or PR. Unless the repository is private, an issue for a security alert names only the
+package, the manifest and the alert numbers.
+
+A failing bot PR is fixed with a replacement PR from the default branch, so the bot keeps
+managing its own branch. Renovate running as an ordinary user account, rather than the Renovate
+app, isn't recognized as a bot.
+
+A check that can't run is a one-line note, not an error. For example, the alerts API refuses
+when Dependabot alerts are disabled or the token can't read them. The scan needs the .NET SDK,
+as the configuration resolver does.
+
 ## Untriaged issues
 
 If untriaged issues could outrank the pick (nothing eligible has a priority above the lowest

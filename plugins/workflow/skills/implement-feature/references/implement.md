@@ -9,6 +9,11 @@
   skills (test authoring, EF Core patterns, and so on).
 - Write the automated tests the plan calls for. Tests are part of the implementation, not
   an optional follow-up.
+- **Dependencies:** follow `${CLAUDE_PLUGIN_ROOT}/references/dependency-policy.md`. A patch or
+  minor update the change needs is fine. An update above the auto-update level (every major
+  version, by default) is done only when the issue is that update. If the work seems to need
+  one, keep the current version, work around it or stop that part, and file the update as a
+  follow-up (below). Check the diff of every package manifest and lock file before the review.
 
 ## Independent review
 
