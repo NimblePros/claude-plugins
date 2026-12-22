@@ -31,27 +31,12 @@ a pull request's review feedback, or for a bug tracked outside GitHub.
 The plugin's flagship loop:
 
 0. **Choose the issue** (only when none is given): asked to "choose an issue and implement it",
-   or run as `/workflow:implement` with no argument, it picks the most important issue nobody
-   else is working on, not the newest one.
-   - It detects the repo's priority convention the way
-     [prioritize-work]({{< ref "prioritize-work" >}}) does.
-   - **Eligible** issues are unassigned and have no open blockers and no open pull request.
-     They don't carry `agent-assigned`, `needs-info`, `duplicate`, `wontfix`, `invalid` or
-     `question`, and they have no open sub-issues. A parent's sub-issues compete on their own.
-     A sub-issue with no priority takes its parent's, but not if someone claimed the parent.
-   - **Ranking:** priority (highest first, untriaged last), then milestone due date, then effort
-     (lowest first), then age (**oldest first**).
-   - If untriaged issues could outrank the pick (nothing eligible has a priority above the lowest
-     level), it offers to triage up to five of them. Under auto-approve (`triageAutoApply`) it
-     triages them without asking, then ranks again. Under auto-approve, an issue from someone
-     outside the repository's members and collaborators can't be promoted by its own text in
-     the same run.
-   - It never asks you to set up a priority convention. With none in use, it ranks by
-     milestone and age.
-   - Just before claiming, it checks again that nobody else has claimed the issue. If someone
-     has, it takes the next one.
-   - It announces the pick with a one-line reason, such as "Picked #7: Urgent, oldest
-     eligible", and carries on at step 1.
+   or run as `/workflow:implement` with no argument, it uses
+   [choose-issue]({{< ref "choose-issue" >}}) to pick the most important issue nobody else is
+   working on, not the newest one. Urgent work comes first, then features already started, then
+   new work. It announces the pick with a one-line reason, such as "Picked #7: Urgent, oldest
+   eligible", and carries on at step 1. Just before claiming, it checks again that nobody else
+   has claimed the issue. If someone has, it takes the next one.
 1. **Gather context exhaustively**: `gh issue view` with all fields, *every* comment, referenced
    screenshots and attachments (they often contain the real acceptance criteria), and every
    linked issue and PR. A GraphQL query also fetches the issue's parent and sub-issues.
