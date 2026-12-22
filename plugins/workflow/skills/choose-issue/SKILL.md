@@ -28,6 +28,9 @@ It does not set priorities (that is `prioritize-work`) and does not implement an
 | **Report** (default) | `/workflow:choose-issue`, or a question about what to do next | No. Never claims, labels, comments, or triages. |
 | **Pick** | Step 0 of `implement-feature`, including `/workflow:choose-issue --implement` and `/workflow:implement` with no issue | Only through `prioritize-work`, with the user's consent or auto-approve (see [references/select.md](references/select.md)) |
 
+Both modes rank the same way, so they pick the same issue, with one exception: pick mode may
+triage untriaged issues first and then rank again. Report mode names those issues instead.
+
 ## Workflow
 
 1. Follow [references/select.md](references/select.md): resolve configuration, detect the
@@ -38,17 +41,19 @@ It does not set priorities (that is `prioritize-work`) and does not implement an
 
 Start with one line naming the pick and its deciding reason:
 
-> Next: #31 choose-issue skill — finishes #20 (1 of 3 done).
+> Next: #14 Retry failed webhooks — blocks #9 (Urgent); oldest eligible.
 
-Then a table of the top 5 eligible issues, in rank order:
+Then a table of the top 5 eligible issues (or all of them, if fewer), in rank order:
 
 | # | Issue | Title | Priority | Why here | Effort | Milestone |
 |---|---|---|---|---|---|---|
-| 1 | #31 | choose-issue skill and /workflow:choose… | Medium | finishes #20 (1 of 3 done) | Medium | — |
+| 1 | #14 | Retry failed webhooks | Urgent, blocks #9 | Urgent | Low | — |
+| 2 | #31 | Export settings as JSON | Medium | finishes #20 (2 of 3 done) | Medium | v2 |
 
 - **Priority** is the effective priority, with its source when inherited ("Urgent, blocks #9").
 - **Why here** is the tier: "Urgent", "finishes #N (k of n done)", "new work", or "untriaged".
 - Cut titles to about 50 characters, and replace `|` with `/`.
+- Leave out the Milestone column when no listed issue has one.
 
 After the table:
 
@@ -65,7 +70,7 @@ End by offering to start on the pick with `/workflow:choose-issue --implement` o
 Announce the pick in one line with its deciding reason, for example:
 
 > Picked #7: Urgent, oldest eligible.
-> Picked #31: finishes #20 (1 of 3 done).
+> Picked #31: finishes #20 (2 of 3 done); High.
 > Picked #14: blocks #9 (Urgent).
 
 Then return the issue number to the caller. `implement-feature` continues at its step 1.

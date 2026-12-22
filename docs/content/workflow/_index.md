@@ -33,7 +33,7 @@ This plugin offers the same journey at two granularities:
 | [prioritize-work]({{< ref "prioritize-work" >}}) | `/workflow:triage-issue` | Priority triage: detect the repo's convention, score against already-prioritized issues, set Priority and Effort, comment with the rationale |
 | [feature-specification]({{< ref "feature-specification" >}}) | — | The structured spec format written to `.claude/specs/`, with phased checklists and verifiable "Done When" criteria |
 | [choose-issue]({{< ref "choose-issue" >}}) | `/workflow:choose-issue` | Chooses the next issue: Urgent first, then finish started features, then new work. Read-only unless `--implement` |
-| [implement-feature]({{< ref "implement-feature" >}}) | `/workflow:implement` | The end-to-end issue workflow, and with no issue given it picks the highest-priority eligible one: context → plan → implement → independent review → verify → PR |
+| [implement-feature]({{< ref "implement-feature" >}}) | `/workflow:implement` | The end-to-end issue workflow, and with no issue given it picks one with [choose-issue]({{< ref "choose-issue" >}}): context → plan → implement → independent review → verify → PR |
 | [commit]({{< ref "commit" >}}) | `/workflow:commit` | Conversation-aware commit messages following Conventional Commits |
 | [pr]({{< ref "pr" >}}) | `/workflow:pr` | Full PR lifecycle: context, merge-from-main validation, templated `gh pr create`, verification |
 | [review]({{< ref "review" >}}) | `/workflow:review` | Five parallel review agents over a local diff or PR, with confidence-scored findings |

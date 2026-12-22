@@ -13,7 +13,8 @@ Run `/workflow:choose-issue` to see the top five candidates with the reason for 
 issues that were left out and why. Nothing on GitHub changes. Run
 `/workflow:choose-issue --implement`, or `/workflow:implement` with no issue, to start work on
 the pick: [implement-feature]({{< ref "implement-feature" >}}) uses this skill as its step 0, so
-both pick the same issue.
+both pick the same issue. The one exception: when starting work it may triage untriaged issues
+first (see below), and then rank again.
 
 ## Which issues are eligible
 
@@ -31,6 +32,7 @@ It reads the repository's priority convention the way
 [prioritize-work]({{< ref "prioritize-work" >}}) does. Each issue gets an **effective priority**:
 the highest of its own priority, its parent's (when it has none of its own), and the priority of
 any open issue it blocks, up to three steps away. An issue that blocks Urgent work is Urgent.
+`severity:critical` and `severity:high` labels set a minimum, as they do in triage.
 
 Then the issues go into three tiers:
 
@@ -40,7 +42,7 @@ Then the issues go into three tiers:
    work that isn't urgent.
 3. **New work:** everything else.
 
-Inside a tier: effective priority, then (for started features) how close the feature is to done,
+Inside a tier: started work first (in the Urgent tier), effective priority, then (for started features) how close the feature is to done,
 then milestone due date, then how many issues it unblocks, then effort (lowest first), then age
 (**oldest first**).
 
@@ -57,13 +59,19 @@ text in the same unattended run.
 
 ## Example
 
+A run on this repository while writing the skill, with seven open issues:
+
 ```text
-Next: #31 choose-issue skill — finishes #20 (1 of 3 done).
+Next: #26 Keep dependencies current — only eligible issue (Medium, new work).
 
-| # | Issue | Title                         | Priority | Why here                  | Effort | Milestone |
-|---|-------|-------------------------------|----------|---------------------------|--------|-----------|
-| 1 | #31   | choose-issue skill and /wor…  | Medium   | finishes #20 (1 of 3 done)| Medium | —         |
-| 2 | #26   | Keep dependencies current…    | Medium   | new work                  | High   | —         |
+| # | Issue | Title                                              | Priority | Why here | Effort |
+|---|-------|----------------------------------------------------|----------|----------|--------|
+| 1 | #26   | Keep dependencies current: bot PR auto-merge, dep… | Medium   | new work | High   |
 
-Excluded: #23 assigned to ardalis, open PR #29 · #20 has open sub-issues
+Excluded:
+- #19: has an open sub-issue (2 of 3 done)
+- #20: has open sub-issues (0 of 3 done)
+- #23: assigned; agent-assigned; open PR #29
+- #31: assigned; agent-assigned
+- #32, #33: blocked by #31
 ```

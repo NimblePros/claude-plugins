@@ -18,12 +18,12 @@ query ($owner: String!, $repo: String!, $cursor: String) {
         milestone { title dueOn }
         blockedBy(first: 50) { totalCount nodes { number state } }
         blocking(first: 50) { totalCount nodes { number state repository { nameWithOwner } } }
-        closedByPullRequestsReferences(first: 1, includeClosedPrs: false) { totalCount }
+        closedByPullRequestsReferences(first: 5, includeClosedPrs: false) { totalCount nodes { number } }
         parent {
           number
           state
           assignees(first: 1) { totalCount }
-          labels(first: 100) { nodes { name } }
+          labels(first: 100) { totalCount nodes { name } }
           subIssuesSummary { total completed percentCompleted }
         }
         subIssuesSummary { total completed }

@@ -15,6 +15,8 @@ Recommend the next issue to work on in this repository, using the `choose-issue`
   counts as the user's request for the pull request, as `/workflow:implement` does.
 
 Any other text in `$ARGUMENTS` is ignored; say so.
+
+`Write` and `Edit` are allowed only for the `--implement` path. Report mode uses neither.
 </objective>
 
 <context>
@@ -23,15 +25,17 @@ Repo: !`gh repo view --json nameWithOwner -q .nameWithOwner`
 
 <process>
 
-If `$ARGUMENTS` contains `--implement`, follow the `implement-feature` skill as if run with
-`/workflow:implement` and no issue. Stop reading here.
+Check `gh auth status`. If it fails, stop and ask the user to run `gh auth login`.
+
+If `$ARGUMENTS` contains `--implement`, run Phase 0 (prerequisites) of
+`${CLAUDE_PLUGIN_ROOT}/commands/implement.md`, then follow the `implement-feature` skill as if run
+with `/workflow:implement` and no issue. Stop reading here.
 
 Otherwise:
 
-1. Check `gh auth status`. If it fails, stop and ask the user to run `gh auth login`.
-2. Follow `${CLAUDE_PLUGIN_ROOT}/skills/choose-issue/SKILL.md` in report mode, and its
+1. Follow `${CLAUDE_PLUGIN_ROOT}/skills/choose-issue/SKILL.md` in report mode, and its
    `references/select.md`.
-3. Print the report as the skill describes, and offer `/workflow:choose-issue --implement` or
+2. Print the report as the skill describes, and offer `/workflow:choose-issue --implement` or
    `/workflow:implement <number>`. Do not start work.
 
 </process>

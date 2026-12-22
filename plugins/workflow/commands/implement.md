@@ -1,5 +1,5 @@
 ---
-description: "Implement a GitHub issue end-to-end (or choose the highest-priority one): fetch context, triage scope, plan, implement, review, and open a PR."
+description: "Implement a GitHub issue end-to-end (or choose the next one with choose-issue): fetch context, triage scope, plan, implement, review, and open a PR."
 argument-hint: [issue-number-or-url]
 allowed-tools: Bash(dotnet *), Bash(git *), Bash(gh *), Write, Edit, Read, Glob
 ---

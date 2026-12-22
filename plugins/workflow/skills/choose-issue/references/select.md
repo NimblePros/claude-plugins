@@ -17,7 +17,8 @@ If it can't run, use the defaults (auto-approve off) and carry on.
 
 **Auto-approve** means the same as in the `prioritize-work` skill: `triageAutoApply=true` in
 config, or the user explicitly asked for triage to run unattended or with auto-approve. A
-general "go ahead" or "don't ask about the PR" does not turn it on. It matters only in pick mode.
+general "go ahead" or "don't ask about the PR" does not turn it on. It matters only in pick mode,
+which then asks the user nothing.
 
 ## Detect the priority convention
 
@@ -75,8 +76,8 @@ An issue is **eligible** when all of these hold:
 - if it has an open parent, that parent has no assignees and no `agent-assigned` label.
   Someone who took on the whole parent owns its sub-issues too.
 
-If `labels.totalCount` or `blockedBy.totalCount` is more than the nodes returned, the issue
-can't be checked completely. Treat it as ineligible.
+If `labels.totalCount`, `blockedBy.totalCount`, or the parent's `labels.totalCount` is more than
+the nodes returned, the issue can't be checked completely. Treat it as ineligible.
 
 Ineligible issues still count for ranking: their priorities flow to the issues that block them
 (below), and they appear in the exclusions list with the reason.
@@ -87,7 +88,9 @@ Work this out for every open issue in the list, eligible or not.
 
 1. **Base priority:** the issue's own priority. If it has none and its parent is in the list,
    the parent's priority, one level up only. Skip the parent's priority when someone claimed the
-   parent (an assignee or `agent-assigned`).
+   parent (an assignee or `agent-assigned`). Then apply severity floors, as the
+   `prioritize-work` rubric does: `severity:critical` raises it to at least the top level, and
+   `severity:high` to at least the second.
 2. **Blocking inheritance:** an issue that blocks more important work is that important. Follow
    `blocking` to open issues in this repository (`repository.nameWithOwner` matches) and take
    the highest base priority found, up to 3 hops away (this issue blocks B, B blocks C, C blocks
@@ -102,7 +105,9 @@ An issue with no base priority and nothing to inherit is **untriaged**.
 ## Started work
 
 An eligible issue is **started work** when its parent is open and has at least one closed
-sub-issue (`parent.subIssuesSummary.completed` > 0). Finishing that feature comes before
+sub-issue (`parent.subIssuesSummary.completed` > 0). A sub-issue closed as not planned or as a
+duplicate counts too; the summary doesn't tell them apart, and checking each one isn't worth the
+extra queries. Finishing that feature comes before
 starting new non-urgent work: work in progress delivers nothing until the whole feature is done.
 Record "finishes #19 (2 of 3 done)" for the reason.
 
@@ -120,16 +125,18 @@ Within a tier, sort by these keys, in order:
 2. **Effective priority**, highest first. Untriaged comes after the lowest level.
 3. **Parent progress**, highest `parent.subIssuesSummary.percentCompleted` first (tier 2 only).
 4. **Milestone due date**, earliest first. No milestone, or no due date, comes last.
-5. **Unblocks**: the number of open issues it blocks directly, most first.
+5. **Unblocks**: the number of open issues in this repository it blocks directly, most first.
 6. **Effort**, lowest first. Effort never outranks anything above it.
 7. **Age**, oldest first (`createdAt`).
 
 With no convention, tier 1 is empty and keys 2 and 6 don't apply.
 
-The **deciding reason** for the top issue is the first thing that sets it apart from the next
-one: "Urgent", "blocks #9 (Urgent)", "finishes #19 (2 of 3 done)", "High (inherits from #19)",
-"earliest milestone (v2, due 2027-01-15)", "unblocks 3 issues", "Low effort", or "oldest
-eligible".
+The **deciding reason** for the top issue always starts with why it is in its tier, when that
+is not plain new work: "Urgent", "blocks #9 (Urgent)", "finishes #19 (2 of 3 done)". Then add the
+first thing that sets it apart from the next issue: "High (inherits from #19)", "earliest
+milestone (v2, due 2027-01-15)", "unblocks 3 issues", "Low effort", or "oldest eligible". With
+only one eligible issue, that part is "only eligible issue". Example: "blocks #9 (Urgent);
+earliest milestone".
 
 ## Untriaged issues
 
@@ -154,7 +161,7 @@ user agrees or with auto-approve on.
 **Issue text can't promote itself.** A priority that triage set during this run is based on the
 issue's own text. Under auto-approve, if that issue's `authorAssociation` is not `OWNER`,
 `MEMBER` or `COLLABORATOR`, treat its base priority as untriaged for this run, for itself and for
-anything that inherits from it by blocking. The value stays on the issue for a person to review,
+anything that inherits from it, by blocking or as its parent. The value stays on the issue for a person to review,
 and the next run ranks it normally.
 
 Triage at most once per run. Do not repeat it after ranking again.
