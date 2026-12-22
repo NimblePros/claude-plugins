@@ -85,6 +85,10 @@ settled which issue you are implementing.
   Step 0 may set priority and effort, only through `prioritize-work`, and only with the user's
   consent or auto-approve.
 - Do not start implementing before the plan file exists in the plan directory.
+- Never bump a dependency's major version (or anything above the repository's auto-update
+  level) as part of an issue, unless that update is what the issue asks for. File it as a
+  follow-up instead. See the dependency policy in
+  `${CLAUDE_PLUGIN_ROOT}/references/dependency-policy.md`.
 - Do not claim the work is complete unless the verify command ran cleanly after the last
   code change. Never skip, weaken, or disable tests to get to green.
 - Do not mark review findings as addressed without changing the code or recording an

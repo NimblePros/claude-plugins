@@ -55,6 +55,9 @@ The plugin's flagship loop:
 5. **Implement, review, verify**: work on a feature branch (never `main`) and write the tests
    the plan calls for. A separate review agent with fresh context checks the change, and all
    significant findings get addressed. Build, tests, and formatting must be clean.
+   - **No incidental major upgrades.** Following the plugin's dependency policy, a dependency's
+     major version (anything above `dependencyAutoUpdateLevel`) is bumped only by an issue that
+     is about that update. If the work seems to need one, it becomes a follow-up issue instead.
    - **Every follow-up becomes an issue.** Deferred work, a known leftover, or a review finding
      not done in the PR gets a new GitHub issue before the PR opens, however small. Its body
      starts with "Follow-up from #NNN" and has its own scope and acceptance criteria, because

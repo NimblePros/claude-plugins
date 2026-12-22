@@ -7,7 +7,9 @@
 // Precedence, highest first, per key:
 //   1. Environment variable  (NIMBLEPROS_PLANS_DIR, NIMBLEPROS_SPECS_DIR,
 //                             NIMBLEPROS_VERIFY_COMMAND, NIMBLEPROS_PRIORITY_CONVENTION,
-//                             NIMBLEPROS_ROADMAP_PATH, NIMBLEPROS_TRIAGE_AUTO_APPLY)
+//                             NIMBLEPROS_ROADMAP_PATH, NIMBLEPROS_TRIAGE_AUTO_APPLY,
+//                             NIMBLEPROS_DEPENDENCY_AUTO_UPDATE_LEVEL,
+//                             NIMBLEPROS_DEPENDENCY_STALE_PR_DAYS)
 //   2. <repo-root>/.tools/nimblepros/config.json   (https://tools-dir.github.io/spec/)
 //   3. <repo-root>/.claude/nimblepros.json         (legacy location, still supported)
 //   4. Built-in default
@@ -19,7 +21,8 @@
 // config of the repository it belongs to.
 //
 // Prints one KEY=value line per setting on stdout and nothing else. An empty
-// value means "not set". Boolean settings always print `true` or `false`.
+// value means "not set". Boolean settings always print `true` or `false`; choice and
+// whole-number settings print a valid value or their default.
 // Always exits 0: a missing or malformed config falls back to defaults (with a
 // note on stderr) so the workflow never stalls.
 
@@ -33,9 +36,20 @@ var defaults = new Dictionary<string, string>
   ["priorityConvention"] = "",
   ["roadmapPath"] = "",
   ["triageAutoApply"] = "false",
+  ["dependencyAutoUpdateLevel"] = "minor",
+  ["dependencyStalePrDays"] = "14",
 };
 
 var booleanKeys = new HashSet<string> { "triageAutoApply" };
+
+// Keys that accept only these values, compared ignoring case.
+var choiceKeys = new Dictionary<string, string[]>
+{
+  ["dependencyAutoUpdateLevel"] = ["patch", "minor"],
+};
+
+// Keys that accept only a whole number of at least 1.
+var positiveIntegerKeys = new HashSet<string> { "dependencyStalePrDays" };
 
 static string EnvNameFor(string key) =>
   "NIMBLEPROS_" + string.Concat(key.Select(c => char.IsUpper(c) ? "_" + c : $"{c}")).ToUpperInvariant();
@@ -66,6 +80,23 @@ string? Normalize(string key, string? value, string source)
 {
   if (string.IsNullOrWhiteSpace(value)) return null;
   value = value.Trim();
+
+  if (choiceKeys.TryGetValue(key, out var choices))
+  {
+    var match = choices.FirstOrDefault(c => string.Equals(c, value, StringComparison.OrdinalIgnoreCase));
+    if (match is null)
+      Console.Error.WriteLine($"note: {key}={value} from {source} is not one of {string.Join(", ", choices)}; ignoring it.");
+    return match;
+  }
+
+  if (positiveIntegerKeys.Contains(key))
+  {
+    if (int.TryParse(value, System.Globalization.NumberStyles.None, System.Globalization.CultureInfo.InvariantCulture, out var number) && number >= 1)
+      return number.ToString(System.Globalization.CultureInfo.InvariantCulture);
+    Console.Error.WriteLine($"note: {key}={value} from {source} is not a whole number of at least 1; ignoring it.");
+    return null;
+  }
+
   if (!booleanKeys.Contains(key)) return value;
 
   switch (value.ToLowerInvariant())
@@ -100,6 +131,7 @@ Dictionary<string, string> ReadConfig(string path)
         JsonValueKind.String => value.GetString()?.Trim(),
         JsonValueKind.True => "true",
         JsonValueKind.False => "false",
+        JsonValueKind.Number => value.GetRawText(),
         _ => null,
       };
 
