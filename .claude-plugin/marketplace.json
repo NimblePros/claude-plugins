@@ -61,7 +61,7 @@
     {
       "name": "workflow",
       "source": "./plugins/workflow",
-      "description": "Issue-to-PR development workflow over the gh CLI: issue priority triage, feature specs, implementation plans, commits, code review, and pull requests",
+      "description": "Issue-to-PR development workflow over the gh CLI: issue priority triage and selection, feature specs, implementation plans, commits, code review, and pull requests",
       "author": {
         "name": "NimblePros"
       },

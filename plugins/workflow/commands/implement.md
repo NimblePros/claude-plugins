@@ -7,8 +7,8 @@ allowed-tools: Bash(dotnet *), Bash(git *), Bash(gh *), Write, Edit, Read, Glob
 <objective>
 Execute the `implement-feature` skill for the GitHub issue identified by `$ARGUMENTS`:
 
-0. If `$ARGUMENTS` has no issue number or URL, choose the highest-priority eligible issue (step 0 of the skill)
-   and announce the pick.
+0. If `$ARGUMENTS` has no issue number or URL, choose the issue with the `choose-issue` skill (step 0 of the
+   skill) and announce the pick.
 
 1. Fetch full issue context, including comments, attachments, the parent issue, and sub-issues.
 2. Triage scope. If the issue has open sub-issues, pivot to the first eligible one. If it is
