@@ -71,3 +71,7 @@ jobs:
       # and no plugin depending on a skill that ships in a different plugin.
       - name: Validate repository structure
         run: dotnet run scripts/ValidateMarketplace.cs
+
+      # Offline checks of the dependency scan's version parsing (no network, no gh calls).
+      - name: Test dependency scan parsing
+        run: dotnet plugins/workflow/skills/choose-issue/scripts/scan-dependencies.cs --self-test

@@ -72,7 +72,8 @@ Not in this PR (stay in #26): the reusable auto-merge Action (other repo), the e
 
 ## Phase 6 — Verification
 
-- [x] CI validators pass after the last change.
+- [x] CI validators pass after the last change, and the parser self-test now runs in CI
+      (`.github/workflows/validate.yml`).
 
 ## Dry-run results
 
