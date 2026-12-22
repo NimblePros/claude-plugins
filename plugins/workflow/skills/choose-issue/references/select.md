@@ -13,19 +13,12 @@ first in `gh issue list`, which lists the newest first.
 dotnet "${CLAUDE_PLUGIN_ROOT}/scripts/resolve-config.cs"
 ```
 
-If it can't run, use the defaults (auto-approve off, no deferred milestones) and carry on.
+If it can't run, use the defaults (auto-approve off) and carry on.
 
 **Auto-approve** means the same as in the `prioritize-work` skill: `triageAutoApply=true` in
 config, or the user explicitly asked for triage to run unattended or with auto-approve. A
 general "go ahead" or "don't ask about the PR" does not turn it on. It matters only in pick mode,
 which then asks the user nothing.
-
-**`deferredMilestonePrefix`** names "not before" milestones: a milestone whose title starts with
-this text holds work that shouldn't start yet, such as next season's features. A title
-**matches** when, ignoring case and leading spaces, it starts with the prefix: `Not before:`
-matches `Not before: April 2027`. Empty, the default, turns the rule off. An issue is
-**deferred** when its own milestone matches, or its open parent's milestone does (an epic in a
-"not before" milestone defers its sub-issues).
 
 ## Detect the priority convention
 
@@ -80,9 +73,6 @@ An issue is **eligible** when all of these hold:
   `needs info` or `needs-information`), `duplicate`, `wontfix`, `invalid`, `question`;
 - it has no open sub-issues (`subIssuesSummary.completed` equals `total`). A parent with open
   sub-issues is left out: its sub-issues compete on their own;
-- it is not deferred (see "Resolve configuration"). The exclusion reason names the milestone,
-  and the parent when the deferral comes from it ("#40: deferred milestone Not before: April
-  2027", "#41: parent #40 in deferred milestone Not before: April 2027");
 - if it has an open parent, that parent has no assignees and no `agent-assigned` label.
   Someone who took on the whole parent owns its sub-issues too.
 
@@ -90,9 +80,7 @@ If `labels.totalCount`, `blockedBy.totalCount`, or the parent's `labels.totalCou
 the nodes returned, the issue can't be checked completely. Treat it as ineligible.
 
 Ineligible issues still count for ranking: their priorities flow to the issues that block them
-(below), and they appear in the exclusions list with the reason. Deferred issues are the
-exception: their priority flows nowhere, so work that waits for a later date doesn't pull its
-blockers forward now.
+(below), and they appear in the exclusions list with the reason.
 
 ## Effective priority
 
@@ -106,8 +94,8 @@ Work this out for every open issue in the list, eligible or not.
 2. **Blocking inheritance:** an issue that blocks more important work is that important. Follow
    `blocking` to open issues in this repository (`repository.nameWithOwner` matches) and take
    the highest base priority found, up to 3 hops away (this issue blocks B, B blocks C, C blocks
-   D). Ignore closed issues, issues in other repositories, deferred issues, and issues already
-   visited, so cycles end. If `blocking.totalCount` is more than the nodes returned, use the nodes you have.
+   D). Ignore closed issues, issues in other repositories, and issues already visited, so cycles
+   end. If `blocking.totalCount` is more than the nodes returned, use the nodes you have.
 3. **Effective priority** is the higher of the two. Record where it came from, for the
    reason: "own", "inherits from #19" (parent), or "blocks #9 (Urgent)" (the nearest blocked
    issue at that level).
@@ -181,5 +169,4 @@ Triage at most once per run. Do not repeat it after ranking again.
 ## No eligible issue
 
 Report the open issues and why each one is out: its assignee, an open blocker or linked pull
-request, one of the labels above, its open sub-issues, its claimed parent, or its deferred
-milestone.
+request, one of the labels above, its open sub-issues, or its claimed parent.

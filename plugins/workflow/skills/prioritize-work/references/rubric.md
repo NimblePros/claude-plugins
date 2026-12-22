@@ -96,9 +96,8 @@ April 2027". "Someday" or "nobody has asked" is not a deferred time to value; th
 value and roadmap fit. Deferral never lowers an issue whose harm is happening now: data loss,
 exposure, or users blocked today.
 
-**When the date arrives.** The adjustment holds only until the date is near. Once it is, or the
-issue's "not before" milestone closes or is renamed, re-triage the issue
-(`/workflow:triage --reprioritize <n>`) without the deferral. The rationale's date tells a person
+**When the date arrives.** The adjustment holds only until the date is near. Once it is,
+re-triage the issue (`/workflow:triage --reprioritize <n>`) without the deferral. The rationale's date tells a person
 when that is due.
 
 Triage records the judgment. Tools that pick the next issue read the stored priority, not the
@@ -115,12 +114,12 @@ reasoning behind it.
   slow workaround. Value and risk are medium to high: **High**, with no deferral.
 
 Without the adjustment, A would be Urgent and every agent would pick it ahead of B. With it,
-they share a level, and the one-level cap means priority alone can't put B ahead. Selection's
-tiebreakers then decide, and a dated milestone on A would still win them. So also put A in a
-"not before" milestone, with no due date: selection leaves those issues out
-(`deferredMilestonePrefix` in the `choose-issue` skill), and B is picked first. If A had been only Medium, the deferral would take it to Low. If A
-carried `severity:critical`, the floor would keep it Urgent, deferred or not: that label is a
-person saying it can't wait.
+they share a level, so A no longer goes first by default: selection's usual tiebreakers
+(milestone, what each unblocks, effort, age) decide between them. The one-level cap is
+deliberate. A bug that matters most when its season comes shouldn't sink so far that nobody
+fixes it in time. If A had been only Medium, the deferral would take it to Low. If A carried
+`severity:critical`, the floor would keep it Urgent, deferred or not: that label is a person
+saying it can't wait.
 
 ## Effort
 

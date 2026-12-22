@@ -7,8 +7,7 @@
 // Precedence, highest first, per key:
 //   1. Environment variable  (NIMBLEPROS_PLANS_DIR, NIMBLEPROS_SPECS_DIR,
 //                             NIMBLEPROS_VERIFY_COMMAND, NIMBLEPROS_PRIORITY_CONVENTION,
-//                             NIMBLEPROS_ROADMAP_PATH, NIMBLEPROS_TRIAGE_AUTO_APPLY,
-//                             NIMBLEPROS_DEFERRED_MILESTONE_PREFIX)
+//                             NIMBLEPROS_ROADMAP_PATH, NIMBLEPROS_TRIAGE_AUTO_APPLY)
 //   2. <repo-root>/.tools/nimblepros/config.json   (https://tools-dir.github.io/spec/)
 //   3. <repo-root>/.claude/nimblepros.json         (legacy location, still supported)
 //   4. Built-in default
@@ -34,7 +33,6 @@ var defaults = new Dictionary<string, string>
   ["priorityConvention"] = "",
   ["roadmapPath"] = "",
   ["triageAutoApply"] = "false",
-  ["deferredMilestonePrefix"] = "",
 };
 
 var booleanKeys = new HashSet<string> { "triageAutoApply" };

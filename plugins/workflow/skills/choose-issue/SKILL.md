@@ -3,7 +3,7 @@ name: choose-issue
 description: Chooses the next GitHub issue to work on when none is named. Ranks every open, unclaimed issue in the repository - Urgent work first (including anything that blocks Urgent work), then finishing features already started, then new work by priority, milestone, how much it unblocks, effort, and age - and explains the pick. Read-only by default - lists the top candidates and why the rest are out. Use when asked what to work on next, which issue is most important, or to pick an issue; implement-feature uses it as its step 0.
 metadata:
   author: nimblepros
-  version: "1.1"
+  version: "1.0"
   spec: agentskills.io
 compatibility: Requires git, an authenticated gh CLI, and access to the relevant GitHub repository. Projects v2 priority fields also need the read:project scope. The optional configuration resolver needs the .NET 10 SDK.
 ---
@@ -58,8 +58,8 @@ Then a table of the top 5 eligible issues (or all of them, if fewer), in rank or
 After the table:
 
 - the untriaged issues that could outrank the pick, if any (see "Untriaged issues");
-- the excluded issues with one reason each ("#23: assigned to ardalis; open PR #29", "#40: deferred
-  milestone Not before: April 2027"). Show at most 20, then a count per reason for the rest;
+- the excluded issues with one reason each ("#23: assigned to ardalis; open PR #29"). Show at
+  most 20, then a count per reason for the rest;
 - any note: no convention in use, a convention mismatch, or the 500-issue cap.
 
 End by offering to start on the pick with `/workflow:choose-issue --implement` or

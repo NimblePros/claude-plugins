@@ -42,7 +42,8 @@ one pull request.
    value can't be realized until a known later date (a seasonal feature, a future release), the
    level drops and the comment names the date. A bug in tax software that isn't used again for
    eleven months no longer outranks a smaller bug users hit every day. The date must come from
-   the milestone, the roadmap, or a repository member; re-triage once it arrives. Effort is estimated separately and never changes the priority.
+   the milestone, the roadmap, or a repository member; re-triage once it arrives. Effort is
+   estimated separately and never changes the priority.
 4. **Apply and explain.** It sets the issue fields, or swaps the label, or edits the Projects
    field. Then it posts one comment with the values, the rationale, and the issues it compared
    against.
