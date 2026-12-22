@@ -303,7 +303,7 @@ void ScanConfig(string? defaultBranch, bool botPrsListed, int botPrCount)
     ["ref"] = "update config",
     ["title"] = "No Dependabot or Renovate configuration",
     ["reason"] = "nothing opens dependency update PRs for this repository",
-    ["action"] = "propose adding Dependabot or Renovate configuration that groups routine updates and opens each update above the auto-update level as its own PR",
+    ["action"] = "propose /workflow:setup-dependency-updates, which adds Dependabot configuration that groups routine updates and opens each update above the auto-update level as its own PR, plus auto-merge for the routine ones",
   });
 }
 

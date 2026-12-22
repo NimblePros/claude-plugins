@@ -1,0 +1,21 @@
+# Turns on auto-merge for routine Dependabot PRs (patch and minor updates), so they merge once the
+# default branch's required status checks pass. Bigger updates are left for a person.
+# Shared workflow: https://github.com/NimblePros/NimblePros.GitHub.Workflows#dependabot-auto-merge
+name: Dependabot Auto-Merge
+
+on:
+  pull_request:
+    types: [opened, synchronize, reopened]
+
+permissions:
+  contents: write
+  pull-requests: write
+
+jobs:
+  automerge:
+    if: github.event.pull_request.user.login == 'dependabot[bot]'
+    uses: NimblePros/NimblePros.GitHub.Workflows/.github/workflows/dependabot-automerge.yml@<commit SHA> # <release tag>
+    with:
+      max-update-type: minor
+      # Comma-separated dependency names never to auto-merge, for example "Newtonsoft.Json,react".
+      # exclude-dependencies: ""
