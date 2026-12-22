@@ -146,7 +146,7 @@ issue has one. In that case an untriaged issue may matter more than the pick. Ta
 untriaged eligible issues, oldest first.
 
 - **Report mode:** never triage. Name them and say they could outrank the pick, and suggest
-  `/workflow:triage-issue <n>` (or `/workflow:triage` where the plugin has it).
+  `/workflow:triage-issue <n>` for one, or `/workflow:triage --untriaged` for all of them.
 - **Pick mode, interactive:** say that they are untriaged, and offer to triage them with the
   `prioritize-work` skill. If the user agrees, triage them, then rank again. If the user declines,
   pick from the ranking as it is.
