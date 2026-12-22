@@ -42,7 +42,8 @@ Every skill works with no configuration. To override a default, add
   "verifyCommand": "dotnet BuildTestFormat.cs",
   "priorityConvention": "issue-field `Priority` (Urgent > High > Medium > Low)",
   "roadmapPath": "docs/roadmap.md",
-  "triageAutoApply": false
+  "triageAutoApply": false,
+  "deferredMilestonePrefix": "Not before:"
 }
 ```
 
@@ -54,6 +55,7 @@ Every skill works with no configuration. To override a default, add
 | `priorityConvention` | detected | `prioritize-work`. Prefer declaring it in `CLAUDE.md` (see below). |
 | `roadmapPath` | `ROADMAP.md`, if present | `prioritize-work`. A roadmap named in `CLAUDE.md` or `AGENTS.md` takes precedence. |
 | `triageAutoApply` | `false` | `prioritize-work`, `/workflow:triage-issue`, `/workflow:triage`, and `choose-issue` in pick mode. `true` means unattended runs: no questions, each step's fallback is taken instead, and batch tables apply without approval. |
+| `deferredMilestonePrefix` | empty (off) | `choose-issue`. Issues in a milestone whose title starts with this text (ignoring case and leading spaces), or whose parent is in one, are "not before" work: selection leaves them out and says why. Pick a distinctive prefix such as `Not before:`. |
 
 Every key is optional; omitted keys use the default. Each setting can also come from an
 environment variable named `NIMBLEPROS_` plus the key in upper snake case (for example

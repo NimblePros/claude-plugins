@@ -1,8 +1,8 @@
 # Open issues, oldest first, with what references/select.md needs to decide which are
 # eligible and how to rank them: assignees, labels, open blockers, the issues each one blocks,
-# open linked PRs, the parent and its sub-issue progress, sub-issue progress, milestone, the
-# author's association, and issue field values (Priority, Effort). totalCount on the capped
-# connections lets selection treat overflow as ineligible. Page with -F cursor=<endCursor>
+# open linked PRs, the parent with its milestone and sub-issue progress, sub-issue progress,
+# milestone, the author's association, and issue field values (Priority, Effort). totalCount on
+# the capped connections lets selection treat overflow as ineligible. Page with -F cursor=<endCursor>
 # while hasNextPage is true.
 query ($owner: String!, $repo: String!, $cursor: String) {
   repository(owner: $owner, name: $repo) {
@@ -22,6 +22,7 @@ query ($owner: String!, $repo: String!, $cursor: String) {
         parent {
           number
           state
+          milestone { title }
           assignees(first: 1) { totalCount }
           labels(first: 100) { totalCount nodes { name } }
           subIssuesSummary { total completed percentCompleted }

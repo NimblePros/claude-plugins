@@ -24,7 +24,32 @@ An issue is a candidate when nobody is working on it:
 - it doesn't carry `agent-assigned`, `needs-info`, `duplicate`, `wontfix`, `invalid` or
   `question`;
 - it has no open sub-issues (a parent's sub-issues compete on their own), and its parent isn't
-  claimed by someone else.
+  claimed by someone else;
+- it isn't in a "not before" milestone (see below).
+
+## Deferred milestones
+
+Some work shouldn't start yet: next season's feature, or a fix for something nobody uses until a
+known date. Put it in a milestone whose title starts with an agreed prefix, and set that prefix
+in `.tools/nimblepros/config.json`:
+
+```json
+{ "deferredMilestonePrefix": "Not before:" }
+```
+
+Issues in a milestone such as `Not before: April 2027`, and sub-issues of a parent in one, are
+then left out, with the milestone named in the exclusions list. They also stop lending their
+priority to the issues that block them. A milestone title matches when it starts with the prefix,
+ignoring case and leading spaces, so pick a distinctive prefix ending in punctuation (`Later`
+would also match `Latest release`). It is empty by default, which turns the rule off.
+`NIMBLEPROS_DEFERRED_MILESTONE_PREFIX` can change the prefix for one session, but an empty value
+doesn't clear it: it falls back to the config file.
+
+When the work should start, close or rename the milestone, and re-triage its issues
+(`/workflow:triage --reprioritize`) if triage lowered them for time to value.
+
+Selection never works out dates itself. How soon an issue pays off is a judgment call, made in
+[prioritize-work]({{< ref "prioritize-work" >}}) triage, where a person can review it.
 
 ## How it ranks
 
