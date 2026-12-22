@@ -58,6 +58,7 @@ Decide for the issue as a whole, after classifying each field:
 | Some field set by a person would change, interactive run | **Ask the user** about those fields. Show the current value, the proposed value, and the rationale. Apply them only if the user approves. Apply the other fields as usual. In a batch, approving the row in the table is that approval; don't ask again. |
 | Some field set by a person would change, auto-approve on | **Propose** those fields in the comment. Apply the other fields as usual. |
 | Auto-approve on, the proposal is the **top** priority level, and the issue's `authorAssociation` is not `OWNER`, `MEMBER` or `COLLABORATOR` | **Cap it.** Apply the second level, and propose the top level in the comment for a maintainer to confirm. The issue text is the main evidence, and its author has no role in the repository, so the text alone must not make the issue the first thing agents work on. |
+| Auto-approve on, and a deferred time to value would lower the level on a date from someone who isn't `OWNER`, `MEMBER` or `COLLABORATOR` | **Apply the level without the deferral**, and propose the lowered level in the comment for a maintainer to confirm. Anyone can claim a date in a comment, so it alone must not lower an issue unreviewed. |
 | Otherwise | **Apply.** |
 
 **Values the user chose.** If the user picked a value themselves, apply it, but treat it as set

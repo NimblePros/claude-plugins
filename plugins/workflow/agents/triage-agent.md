@@ -60,7 +60,8 @@ Return only this table, one row per issue you were given, in the order you were 
 - **Set by** is `—` (no value), `triage`, or `person`, by the marker rules.
 - **Reason** is one sentence of at most 30 words naming the deciding factors. The caller puts
   it in a table and a comment, so leave out background the issue already states. Say "roadmap
-  fit not scored" when no roadmap was given.
+  fit not scored" when no roadmap was given. If a deferred time to value lowered the level,
+  name the date.
 - **Comparable** lists issues from the calibration set, each with its priority.
 
 If you could not read an issue (it doesn't exist, or you lack access), return its row with

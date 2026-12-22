@@ -3,7 +3,7 @@ name: prioritize-work
 description: Assigns a priority (and effort, where the repository tracks it) to a GitHub issue. Detects the repository's priority convention (GitHub issue fields such as Priority and Effort, P0–P3 or priority labels, or a Projects field), scores the issue for value, risk of not acting, and roadmap fit against issues that already have a priority, then writes the values back with a short rationale comment. Also triages many issues at once (all untriaged issues, a list to re-prioritize, or every open issue) behind a proposal table and an approval gate, with optional auto-approve for unattended runs. Use when asked to triage, prioritize, or re-prioritize one or more issues, or to work out which priority convention a repository uses.
 metadata:
   author: nimblepros
-  version: "1.1"
+  version: "1.2"
   spec: agentskills.io
 compatibility: Requires git, an authenticated gh CLI, and access to the relevant GitHub repository. Projects v2 fields also need the read:project scope. The optional configuration resolver needs the .NET 10 SDK.
 ---
