@@ -47,4 +47,4 @@ be read this way, treat the update as **non-routine**. Some details:
 |---|---|
 | `implement-feature` | Never bump a dependency above the auto-update level as part of an issue. If the work seems to need one, stop that part and file an issue for the update instead (as a follow-up), or do it only when the issue itself is that update. |
 | `choose-issue` | Bot PRs above the level are never picked as routine dependency work. Each one needs a tracking issue; selection reports any that lack one, and files it only with the user's consent or auto-approve. |
-| Auto-merge automation | Never merges a bot PR above the level. Repository automation (for example a GitHub Action, or Renovate's `automerge`) should be configured with the same level. |
+| Auto-merge automation | Never merges a bot PR above the level. Repository automation (for example a GitHub Action, or Renovate's `automerge`) should be configured with the same level. `/workflow:setup-dependency-updates` installs it that way. |

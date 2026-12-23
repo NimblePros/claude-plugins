@@ -33,6 +33,7 @@ This plugin offers the same journey at two granularities:
 | [prioritize-work]({{< ref "prioritize-work" >}}) | `/workflow:triage-issue`, `/workflow:triage` | Priority triage for one issue or a batch: detect the repo's convention, score against already-prioritized issues, set Priority and Effort, comment with the rationale |
 | [feature-specification]({{< ref "feature-specification" >}}) | — | The structured spec format written to `.claude/specs/`, with phased checklists and verifiable "Done When" criteria |
 | [choose-issue]({{< ref "choose-issue" >}}) | `/workflow:choose-issue` | Chooses the next issue: Urgent first, then finish started features, then new work. Read-only unless `--implement` |
+| [setup-dependency-updates]({{< ref "setup-dependency-updates" >}}) | `/workflow:setup-dependency-updates` | Keeps dependencies current: Dependabot groups routine updates, a shared Action merges them, and agents handle the exceptions. Installs the first two in a PR |
 | [implement-feature]({{< ref "implement-feature" >}}) | `/workflow:implement` | The end-to-end issue workflow, and with no issue given it picks one with [choose-issue]({{< ref "choose-issue" >}}): context → plan → implement → independent review → verify → PR |
 | [commit]({{< ref "commit" >}}) | `/workflow:commit` | Conversation-aware commit messages following Conventional Commits |
 | [pr]({{< ref "pr" >}}) | `/workflow:pr` | Full PR lifecycle: context, merge-from-main validation, templated `gh pr create`, verification |
