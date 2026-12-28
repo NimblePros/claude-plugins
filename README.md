@@ -78,6 +78,48 @@ Commit the `.claude/` directory so the whole team gets it.
 
 ---
 
+## Updating plugins
+
+Claude Code offers an update only when a plugin's `version` changes, and for this marketplace
+it doesn't check for updates on its own until you turn on auto-update.
+
+**Turn on auto-update (recommended).** Third-party marketplaces such as `nimblepros` start with
+auto-update off. Run `/plugin`, open the **Marketplaces** tab, select `nimblepros` and turn
+auto-update on. A project that installs through `.claude/settings.json` (Option B) can turn it on
+for everyone who trusts the folder by adding `"autoUpdate": true` to the marketplace entry:
+
+```json
+{
+  "extraKnownMarketplaces": {
+    "nimblepros": {
+      "source": { "source": "github", "repo": "NimblePros/claude-plugins" },
+      "autoUpdate": true
+    }
+  }
+}
+```
+
+With auto-update on, Claude Code checks a few minutes into an interactive session and installs
+newer versions in the background. Run `/reload-plugins` to load them right away; otherwise they
+load the next time you start Claude Code. Setting `DISABLE_AUTOUPDATER=1` (or `DISABLE_UPDATES=1`,
+or `CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC=1`) also turns plugin auto-update off, unless you
+set `FORCE_AUTOUPDATE_PLUGINS=1` as well.
+
+**Update by hand.** Refresh the catalog, then update each plugin. There's no command that updates
+every plugin at once:
+
+```bash
+claude plugin marketplace update nimblepros
+claude plugin update workflow@nimblepros      # repeat for each installed plugin
+```
+
+Then run `/reload-plugins` in any open session. Run `/plugin` to see which version is installed.
+
+**Manual copy (Option C).** Copies in `.claude/` never update. Copy the plugin's folders again
+from a fresh clone to pick up a new version.
+
+---
+
 ## Usage
 
 When installed as a plugin, commands and skills are namespaced by the **plugin** name:
@@ -162,6 +204,10 @@ recorded in
 - Keep each `SKILL.md` under ~500 lines, moving detail into supporting files so agents can skip
   loading what they don't need.
 - Structural decisions get an ADR in [`devdocs/ADRs/`](devdocs/ADRs/).
+- **Bump the plugin's `version`** in `plugins/<name>/.claude-plugin/plugin.json` in the same PR
+  as any change to that plugin (its `README.md` aside): patch for fixes, minor for new skills,
+  commands or agents, major for removals or renames. Installed copies are only offered an update
+  when the version changes, so an unbumped change never reaches existing users.
 
 ### Validation
 
@@ -173,6 +219,7 @@ claude plugin validate . --strict                      # marketplace manifest sc
 for p in plugins/*/; do claude plugin validate "$p" --strict; done
 python scripts/validate_skills.py                      # every SKILL.md vs. the Agent Skills spec
 dotnet run scripts/ValidateMarketplace.cs              # repository structure (needs the .NET 10 SDK)
+dotnet run scripts/CheckVersionBumps.cs --base main    # changed plugins bumped their version (PRs only in CI)
 ```
 
 Each covers a different layer: `claude plugin validate` checks manifest and frontmatter schema
