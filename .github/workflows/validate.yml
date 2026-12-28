@@ -27,6 +27,9 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
+        with:
+          # Full history, so the version-bump check can find the merge base.
+          fetch-depth: 0
 
       - uses: actions/setup-node@v7
         with:
@@ -71,6 +74,12 @@ jobs:
       # and no plugin depending on a skill that ships in a different plugin.
       - name: Validate repository structure
         run: dotnet run scripts/ValidateMarketplace.cs
+
+      # Installed copies are only offered an update when a plugin's version changes, so a
+      # PR that changes a plugin must bump its version. README.md-only changes are exempt.
+      - name: Check plugin version bumps
+        if: github.event_name == 'pull_request'
+        run: dotnet run scripts/CheckVersionBumps.cs --base "origin/${{ github.base_ref }}"
 
       # Offline checks of the dependency scan's version parsing (no network, no gh calls).
       - name: Test dependency scan parsing

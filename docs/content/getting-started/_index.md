@@ -1,7 +1,7 @@
 ---
 title: "Getting Started"
 description: "Install the NimblePros marketplace and its plugins"
-summary: "Three installation options, command namespacing, and migration from the old single plugin"
+summary: "Three installation options, keeping plugins up to date, command namespacing, and migration from the old single plugin"
 date: 2026-08-13
 weight: 20
 ---
@@ -56,6 +56,46 @@ cp -r /tmp/nimblepros-plugins/plugins/dotnet-testing/skills .claude/
 ```
 
 Commit the `.claude/` directory so the whole team gets it.
+
+## Updating plugins
+
+Claude Code offers an update only when a plugin's `version` changes, and for this marketplace
+it doesn't check for updates on its own until you turn on auto-update.
+
+**Turn on auto-update (recommended).** Third-party marketplaces such as `nimblepros` start with
+auto-update off. Run `/plugin`, open the **Marketplaces** tab, select `nimblepros` and turn
+auto-update on. A project that installs through `.claude/settings.json` (Option B) can turn it on
+for everyone who trusts the folder by adding `"autoUpdate": true` to the marketplace entry:
+
+```json
+{
+  "extraKnownMarketplaces": {
+    "nimblepros": {
+      "source": { "source": "github", "repo": "NimblePros/claude-plugins" },
+      "autoUpdate": true
+    }
+  }
+}
+```
+
+With auto-update on, Claude Code checks a few minutes into an interactive session and installs
+newer versions in the background. Run `/reload-plugins` to load them right away; otherwise they
+load the next time you start Claude Code. Setting `DISABLE_AUTOUPDATER=1` (or `DISABLE_UPDATES=1`,
+or `CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC=1`) also turns plugin auto-update off, unless you
+set `FORCE_AUTOUPDATE_PLUGINS=1` as well.
+
+**Update by hand.** Refresh the catalog, then update each plugin. There's no command that updates
+every plugin at once:
+
+```bash
+claude plugin marketplace update nimblepros
+claude plugin update workflow@nimblepros      # repeat for each installed plugin
+```
+
+Then run `/reload-plugins` in any open session. Run `/plugin` to see which version is installed.
+
+**Manual copy (Option C).** Copies in `.claude/` never update. Copy the plugin's folders again
+from a fresh clone to pick up a new version.
 
 ## Command namespacing
 
