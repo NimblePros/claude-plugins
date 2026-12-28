@@ -1,7 +1,7 @@
 {
   "name": "playwright-testing",
   "description": "Playwright-focused testing: E2E test authoring, issue reproduction reports, and refactoring generated .NET Playwright tests",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "author": {
     "name": "NimblePros"
   },

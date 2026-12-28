@@ -1,7 +1,7 @@
 {
   "name": "dotnet",
   "description": "C# and .NET practice: coding standards, package management, configuration, dependency injection, OpenTelemetry, and NuGet publishing",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "author": {
     "name": "NimblePros"
   },
