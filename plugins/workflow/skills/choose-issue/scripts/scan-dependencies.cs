@@ -7,12 +7,14 @@
 //
 // --level and --stale-days are the resolved dependencyAutoUpdateLevel and
 // dependencyStalePrDays settings (defaults: minor, 14). --repo owner/name scans another
-// repository instead of the current one. --self-test checks the version parsing offline and
-// exits 1 on a failure.
+// repository instead of the current one. --self-test checks the version parsing and the
+// auto-merge check handling offline, and exits 1 on a failure.
 //
 // It reads, with the gh CLI and changing nothing:
 //   - open bot dependency PRs (Dependabot, Renovate): the updates in each and their level,
 //     failing checks, staleness, claims, and issues that cross-reference the PR;
+//   - when an auto-merge check fails on a bot PR: the "Allow auto-merge" setting and the default
+//     branch's required status checks, to say which setup problem it is;
 //   - open Dependabot alerts, grouped by package and manifest;
 //   - whether Dependabot or Renovate is configured on the default branch.
 //
@@ -53,6 +55,8 @@ var excluded = new JsonArray();
 var healthy = 0;
 string? repo = null;
 string? visibility = null;
+// Bot PRs with a failing auto-merge check: a repository setup problem, reported once.
+var autoMergeFailures = new List<(int Number, List<string> Checks)>();
 
 // Highest level an update may have and still be routine: patch = 1, minor = 2. Major = 3 and
 // unreadable = 4 are always above it.
@@ -89,6 +93,7 @@ void Scan()
   var defaultBranch = repoDoc["defaultBranchRef"]?["name"]?.GetValue<string>();
 
   var (botPrsListed, botPrs) = ScanBotPrs();
+  ScanAutoMergeSetup(defaultBranch);
   ScanAlerts(botPrs);
   ScanConfig(defaultBranch, botPrsListed, botPrs.Count);
 }
@@ -166,10 +171,21 @@ void Scan()
 
     var claimed = (pr["assignees"]?.AsArray().Count ?? 0) > 0
       || (pr["labels"]?.AsArray().Any(l => string.Equals(l?["name"]?.GetValue<string>(), "agent-assigned", StringComparison.OrdinalIgnoreCase)) ?? false);
+    // Recorded before the claimed and draft checks: the setup problem is the repository's, whoever
+    // has the PR.
+    var (failing, autoMergeFailing) = SplitAutoMerge(FailingChecks(pr["statusCheckRollup"] as JsonArray));
+    if (autoMergeFailing.Count > 0) autoMergeFailures.Add((number, autoMergeFailing));
+
     if (claimed) { excluded.Add(Exclusion(reference, "assigned or agent-assigned")); continue; }
     if (pr["isDraft"]?.GetValue<bool>() == true) { excluded.Add(Exclusion(reference, "draft")); continue; }
 
-    var failing = FailingChecks(pr["statusCheckRollup"] as JsonArray);
+    // Only the auto-merge check fails: the build is fine, and the setup item covers the PR.
+    if (failing.Count == 0 && autoMergeFailing.Count > 0)
+    {
+      excluded.Add(Exclusion(reference, $"only the auto-merge check fails ({string.Join(", ", autoMergeFailing)}): a repository setup problem, see the auto-merge-setup item"));
+      continue;
+    }
+
     var idleDays = DateTimeOffset.TryParse(pr["updatedAt"]?.GetValue<string>(), CultureInfo.InvariantCulture, DateTimeStyles.AssumeUniversal, out var updatedAt)
       ? (int)Math.Floor((DateTimeOffset.UtcNow - updatedAt).TotalDays)
       : 0;
@@ -192,6 +208,58 @@ void Scan()
   }
 
   return (listed, botPrs);
+}
+
+// ---- Auto-merge setup ------------------------------------------------------------------------
+
+// A failing auto-merge check means the repository setting or the required checks are wrong,
+// not the build: one item for the repository, naming the fix when the settings can be read.
+void ScanAutoMergeSetup(string? defaultBranch)
+{
+  if (autoMergeFailures.Count == 0) return;
+
+  var allowOut = Gh("api", $"repos/{repo}", "--jq", "if has(\"allow_auto_merge\") and .allow_auto_merge != null then (.allow_auto_merge | tostring) else \"unknown\" end");
+  var allow = allowOut?.Trim() is "true" or "false" ? allowOut.Trim() : "unknown";
+  if (allow == "unknown")
+    notes.Add(allowOut is null
+      ? $"couldn't read the \"Allow auto-merge\" setting ({FirstLine(lastError)})."
+      : "couldn't read the \"Allow auto-merge\" setting (it usually needs admin access).");
+  var required = defaultBranch is null ? "unknown" : RequiredChecks(defaultBranch);
+
+  var prs = autoMergeFailures.OrderBy(p => p.Number).ToList();
+  var refs = string.Join(", ", prs.Take(10).Select(p => "#" + p.Number)) + (prs.Count > 10 ? $" and {prs.Count - 10} more" : "");
+  var checks = prs.SelectMany(p => p.Checks).Distinct().ToList();
+  items.Add(new JsonObject
+  {
+    ["kind"] = "auto-merge-setup",
+    ["rank"] = null,
+    ["ref"] = "auto-merge setup",
+    ["title"] = "The auto-merge workflow fails on bot PRs",
+    ["prs"] = new JsonArray(prs.Select(p => (JsonNode)JsonValue.Create(p.Number)).ToArray()),
+    ["checks"] = new JsonArray(checks.Select(c => (JsonNode)JsonValue.Create(c)!).ToArray()),
+    ["allowAutoMerge"] = allow,
+    ["requiredChecks"] = required,
+    ["reason"] = $"{string.Join(", ", checks)} failing on {prs.Count} bot PR(s) ({refs}); the build itself isn't the problem",
+    ["action"] = AutoMergeSetupAction(allow, required, defaultBranch ?? "the default branch"),
+  });
+}
+
+// "present", "none" or "unknown": status checks required on the branch by rulesets or classic
+// branch protection.
+string RequiredChecks(string branch)
+{
+  var encoded = Uri.EscapeDataString(branch).Replace("%2F", "/");
+  var rulesets = Gh("api", "--paginate", $"repos/{repo}/rules/branches/{encoded}", "--jq",
+    "[.[] | select(.type == \"required_status_checks\") | (.parameters.required_status_checks // []) | length] | add // 0");
+  var classic = Gh("api", $"repos/{repo}/branches/{encoded}", "--jq",
+    ".protection.required_status_checks // {} | if (.enforcement_level // \"off\") == \"off\" then 0 else ((.contexts // []) + ((.checks // []) | map(.context)) | unique | length) end");
+  if (rulesets is null || classic is null)
+  {
+    notes.Add($"couldn't read the required status checks on '{branch}' ({FirstLine(lastError)}).");
+    return "unknown";
+  }
+  var total = Lines(rulesets).Sum(l => int.TryParse(l, out var n) ? n : 0) + (int.TryParse(classic.Trim(), out var c) ? c : 0);
+  return total > 0 ? "present" : "none";
 }
 
 // ---- Dependabot alerts -----------------------------------------------------------------------
@@ -416,6 +484,29 @@ static int Compare(string from, string to)
   return 1; // same numbers (only a pre-release tag changed): treat as a patch
 }
 
+// An auto-merge check, such as the shared workflow's "automerge / automerge". Matched on the
+// check name only: a build job in a workflow that is also named for auto-merge is still a build.
+static bool IsAutoMergeCheck(string name) => Regex.IsMatch(name, "auto[-_ ]?merge", RegexOptions.IgnoreCase);
+
+static (List<string> Other, List<string> AutoMerge) SplitAutoMerge(List<string> failing) =>
+  (failing.Where(f => !IsAutoMergeCheck(f)).ToList(), failing.Where(IsAutoMergeCheck).ToList());
+
+// What to change so the auto-merge workflow passes. allow: "true", "false" or "unknown";
+// required: "present", "none" or "unknown".
+static string AutoMergeSetupAction(string allow, string required, string branch)
+{
+  var fixes = new List<string>();
+  if (allow == "false") fixes.Add("turn on \"Allow auto-merge\" (Settings > General > Pull Requests, or `gh repo edit --enable-auto-merge`)");
+  if (required == "none") fixes.Add($"require at least one status check on '{branch}' (a ruleset or branch protection), so auto-merge waits for the build");
+  // The workflow runs only when a PR is opened or updated, so a fixed setting needs a re-run.
+  const string Rerun = "then re-run the failed auto-merge job on each listed PR (\"Re-run failed jobs\" on its Checks tab), or comment '@dependabot rebase'. Don't fix the PRs themselves";
+  if (fixes.Count > 0)
+    return "a repository admin should " + string.Join(", and ", fixes) + "; " + Rerun;
+  if (allow == "unknown" || required == "unknown")
+    return $"check that \"Allow auto-merge\" is on (needs admin access to see) and that '{branch}' requires at least one status check; fix whichever isn't, {Rerun}. If both already are, read the failing run's log";
+  return "both settings look right: re-run the failed auto-merge job on one listed PR, in case the settings were fixed after it ran. If it fails again, read its log (for example missing workflow permissions, or a PR that can't be merged)";
+}
+
 static List<string> FailingChecks(JsonArray? rollup)
 {
   var failing = new List<string>();
@@ -515,6 +606,49 @@ static int SelfTest()
   Check("renovate digest", "chore(deps): pin dependencies", "| actions/setup-node | `v4` -> `abc1234` |", ("actions/setup-node", "unrecognized-version"));
   Check("digest to digest", "chore(deps): update actions/cache digest", "| actions/cache | `0c45773` -> `1bd1e32` |", ("actions/cache", "patch"));
   Check("release-notes rule", "Bump x", "---\nUpdates `y` from 1.0.0 to 2.0.0", []);
+
+  void Expect(string name, bool ok)
+  {
+    if (ok) return;
+    failures++;
+    Console.Error.WriteLine($"FAIL {name}");
+  }
+
+  // Failing checks from a statusCheckRollup, split into auto-merge checks and the rest.
+  var rollup = JsonNode.Parse("""
+    [
+      {"__typename": "CheckRun", "name": "automerge / automerge", "workflowName": "Dependabot Auto-Merge", "conclusion": "FAILURE"},
+      {"__typename": "CheckRun", "name": "build", "workflowName": "CI", "conclusion": "FAILURE"},
+      {"__typename": "CheckRun", "name": "test", "workflowName": "CI", "conclusion": "SUCCESS"},
+      {"__typename": "StatusContext", "context": "ci/legacy", "state": "ERROR"}
+    ]
+    """) as JsonArray;
+  var (other, autoMerge) = SplitAutoMerge(FailingChecks(rollup));
+  Expect("split: build checks", other.SequenceEqual(["build", "ci/legacy"]));
+  Expect("split: auto-merge checks", autoMerge.SequenceEqual(["automerge / automerge"]));
+  var (onlyOther, onlyAutoMerge) = SplitAutoMerge(FailingChecks(JsonNode.Parse(
+    """[{"name": "automerge", "conclusion": "FAILURE"}, {"name": "build", "workflowName": "CI", "conclusion": "SUCCESS"}]""") as JsonArray));
+  Expect("split: only auto-merge failing", onlyOther.Count == 0 && onlyAutoMerge.SequenceEqual(["automerge"]));
+
+  Expect("check: shared workflow", IsAutoMergeCheck("automerge / automerge"));
+  Expect("check: spaced name", IsAutoMergeCheck("Auto merge"));
+  Expect("check: hyphenated name", IsAutoMergeCheck("dependabot-auto-merge"));
+  Expect("check: build isn't", !IsAutoMergeCheck("build"));
+  Expect("check: merge queue isn't", !IsAutoMergeCheck("merge-queue-check"));
+  // A build job in a workflow named for auto-merge is still a build failure.
+  var (combinedOther, combinedAutoMerge) = SplitAutoMerge(FailingChecks(JsonNode.Parse(
+    """[{"name": "build", "workflowName": "Build and auto-merge", "conclusion": "FAILURE"}, {"name": "automerge", "workflowName": "Build and auto-merge", "conclusion": "SKIPPED"}]""") as JsonArray));
+  Expect("split: combined workflow's build", combinedOther.SequenceEqual(["build"]) && combinedAutoMerge.Count == 0);
+
+  var off = AutoMergeSetupAction("false", "present", "main");
+  Expect("action: setting off", off.Contains("Allow auto-merge") && !off.Contains("require at least one") && off.Contains("re-run"));
+  var none = AutoMergeSetupAction("true", "none", "main");
+  Expect("action: no required checks", none.Contains("require at least one status check on 'main'") && !none.Contains("turn on"));
+  var both = AutoMergeSetupAction("false", "none", "main");
+  Expect("action: both", both.Contains("turn on") && both.Contains("require at least one"));
+  var unknown = AutoMergeSetupAction("unknown", "present", "main");
+  Expect("action: unknown", unknown.StartsWith("check that", StringComparison.Ordinal) && unknown.Contains("re-run"));
+  Expect("action: settings fine", AutoMergeSetupAction("true", "present", "main").StartsWith("both settings look right", StringComparison.Ordinal));
 
   Console.WriteLine(failures == 0 ? "self-test: all checks passed" : $"self-test: {failures} failed");
   return failures == 0 ? 0 : 1;

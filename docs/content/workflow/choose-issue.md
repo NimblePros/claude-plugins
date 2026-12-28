@@ -78,7 +78,10 @@ issue or PR. Unless the repository is private, an issue for a security alert nam
 package, the manifest and the alert numbers.
 
 A failing bot PR is fixed with a replacement PR from the default branch, so the bot keeps
-managing its own branch. Renovate running as an ordinary user account, rather than the Renovate
+managing its own branch. A failing **auto-merge** check isn't counted as a failing build: it
+usually means "Allow auto-merge" is off or the default branch requires no status checks. The
+report lists it once for the repository, under "Dependency setup problems", with the setting to
+change and a reminder to re-run the failed jobs. It isn't picked as work. Renovate running as an ordinary user account, rather than the Renovate
 app, isn't recognized as a bot.
 
 A check that can't run is a one-line note, not an error. For example, the alerts API refuses

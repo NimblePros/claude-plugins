@@ -65,6 +65,8 @@ After the table:
 - the untriaged issues that could outrank the pick, if any (see "Untriaged issues");
 - **Dependency updates needing an issue**: bot PRs above the auto-update level with no tracking
   issue, and a suggestion to file them;
+- **Dependency setup problems**: an `auto-merge-setup` item, with its reason and the setting to
+  change. It is never picked;
 - the excluded issues with one reason each ("#23: assigned to ardalis; open PR #29"). Show at
   most 20, then a count per reason for the rest;
 - any note: no convention in use, a convention mismatch, the 500-issue cap, or a dependency
